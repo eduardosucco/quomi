@@ -83,7 +83,10 @@ function accountButtons(provider, account) {
   const title = `${provider.label} · ${account.label}`;
   const run = action => () => post(action, provider.id, account.name);
   if (account.connected) {
-    return [actionButton('Desconectar', 'red', 'unlink', `Desconectar ${title}?`, run('logout'))];
+    return [
+      actionButton('Reconectar', 'yellow', 'refresh', '', run('login')),
+      actionButton('Desconectar', 'red', 'unlink', `Desconectar ${title}?`, run('logout'))
+    ];
   }
   const buttons = [actionButton('Conectar', 'green', 'link', '', run('login'))];
   if (account.name) {
