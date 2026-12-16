@@ -22,11 +22,11 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 
 | | |
 |---|---|
-| **Várias contas, vários provedores** | Empresa e pessoal, Claude e ChatGPT, na mesma janelinha |
+| **Várias contas, vários provedores** | Empresa e pessoal, Claude, ChatGPT e Gemini, na mesma janelinha |
 | **Cota real** | Os números vêm do provedor, não de estimativa por tokens |
 | **Contagem até a renovação** | Você sabe se vale esperar ou trocar de conta |
 | **Cores que avisam** | Verde até 50%, laranja até 80%, vermelho depois disso |
-| **Login oficial** | Cada conta entra pelo login do próprio Claude Code ou do Codex, sem senha passando pelo Quomi |
+| **Login oficial** | Cada conta entra pelo login do próprio Claude Code, Codex ou Antigravity CLI, sem senha passando pelo Quomi |
 | **Gerenciador de contas** | Conecta, reconecta, desconecta e exclui contas numa página local |
 | **Atualização no seu ritmo** | Agora, a cada 5, 10, 15 ou 30 min, a cada 1 h ou no intervalo que você escolher (mínimo de 5 min, para não ser bloqueado) |
 | **Discreto** | Semitransparente, arrastável, do tamanho que você quiser, e some com um duplo clique |
@@ -37,14 +37,14 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 | Provedor | O que precisa estar instalado | Contas | Situação |
 |---|---|---|---|
 | Claude | [Claude Code](https://code.claude.com) | Várias | Funciona |
-| ChatGPT | [Codex CLI](https://github.com/openai/codex) | Várias | Em teste |
-| Gemini | [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) | Uma | Experimental, desligado por padrão |
+| ChatGPT | [Codex CLI](https://github.com/openai/codex) | Várias | Funciona |
+| Gemini | [Antigravity CLI](https://antigravity.google/docs/cli/install) 1.5.22 ou mais novo | Uma | Funciona, experimental: ative em Gerenciar contas |
 
 ## Como começar
 
 1. Baixe o [`Quomi.cmd`](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.cmd) e dê duplo clique.
 2. Clique com o botão direito no widget e abra **Gerenciar contas**.
-3. Escolha o provedor, dê um nome à conta e entre pelo navegador que abrir.
+3. Escolha o provedor, dê um nome à conta e entre pelo navegador que abrir. Para o Gemini, clique em **Ativar** e depois em **Conectar** no bloco dele.
 
 Se faltar o PowerShell 7, o instalador oferece instalar. Para remover, use o menu do widget. O arquivo ainda não é assinado, então o Windows pode pedir confirmação: clique em "Mais informações" e em "Executar assim mesmo".
 
@@ -67,7 +67,7 @@ O que ele lê, para ficar claro:
 
 - **Claude:** consulta a cota com a sessão que o Claude Code já salvou no seu computador, numa interface não documentada da Anthropic. Os termos da Anthropic não permitem esse uso por apps de terceiros; use sabendo disso.
 - **ChatGPT:** pergunta a cota ao Codex CLI oficial instalado no seu computador.
-- **Gemini (experimental):** vem desligado. Antes de ativar, o Quomi explica o risco: os termos do Google não permitem esse uso por apps de terceiros.
+- **Gemini (experimental):** pergunta a cota ao Antigravity CLI oficial (`agy usage`). Vem desligado e, antes de ativar, o Quomi explica o risco: o Google diz que esse uso por apps de terceiros não é suportado nos planos pessoais. O Antigravity guarda um login por computador, por isso o Gemini tem uma conta só.
 
 ## Próximos passos
 
