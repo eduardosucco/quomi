@@ -4,9 +4,8 @@ Add-Type -AssemblyName PresentationFramework, System.Windows.Forms, System.Drawi
 $accounts = @(
     Get-ConnectedAccounts | ForEach-Object {
         $_ | Add-Member -PassThru -NotePropertyMembers @{
-            key    = "$($_.provider)_$($_.name -replace '-', '_')"
-            title  = "$($Providers[$_.provider].Label) · $($_.label)"
-            limits = $Providers[$_.provider].Limits
+            key   = "$($_.provider)_$($_.name -replace '-', '_')"
+            title = "$($Providers[$_.provider].Label) · $($_.label)"
         }
     }
 )
@@ -15,28 +14,10 @@ $maxBackoffSeconds = 900
 $sizeFile = "$PSScriptRoot\size.txt"
 $invariant = [cultureinfo]::InvariantCulture
 
-function New-RowXaml($account, $limit) {
-    $id = "$($account.key)_$limit"
-    @"
-<Grid>
-  <Grid.ColumnDefinitions>
-    <ColumnDefinition Width="20"/><ColumnDefinition Width="70"/>
-    <ColumnDefinition Width="36"/><ColumnDefinition Width="42"/>
-  </Grid.ColumnDefinitions>
-  <TextBlock Text="$limit" Foreground="#8F8996"/>
-  <Border Grid.Column="1" Width="64" Height="6" CornerRadius="3" Background="#2A2730" HorizontalAlignment="Left" VerticalAlignment="Center">
-    <Border x:Name="bar_$id" Width="0" CornerRadius="3" HorizontalAlignment="Left"/>
-  </Border>
-  <TextBlock x:Name="percent_$id" Grid.Column="2" Text="--" Foreground="White" TextAlignment="Right"/>
-  <TextBlock x:Name="reset_$id" Grid.Column="3" Foreground="#8F8996" TextAlignment="Right"/>
-</Grid>
-"@
-}
-
 $sections = foreach ($account in $accounts) {
     $title = [Security.SecurityElement]::Escape($account.title)
     "<TextBlock x:Name=`"name_$($account.key)`" Text=`"$title`" Foreground=`"#FF6A00`" FontWeight=`"SemiBold`" Margin=`"0,2,0,0`"/>"
-    foreach ($limit in $account.limits) { New-RowXaml $account $limit }
+    "<StackPanel x:Name=`"rows_$($account.key)`"><TextBlock Text=`"Carregando...`" Foreground=`"#8F8996`"/></StackPanel>"
     "<TextBlock x:Name=`"status_$($account.key)`" Foreground=`"#E5A0A0`" MaxWidth=`"168`" TextWrapping=`"Wrap`" Visibility=`"Collapsed`"/>"
 }
 if (-not $accounts) {
@@ -59,11 +40,9 @@ if (-not $accounts) {
 $window = [Windows.Markup.XamlReader]::Load([System.Xml.XmlNodeReader]::new($xaml))
 function Get-Control($name) { $window.FindName($name) }
 
-$client = [System.Net.Http.HttpClient]::new()
-$client.Timeout = [TimeSpan]::FromSeconds(10)
 $states = @{}
 foreach ($account in $accounts) {
-    $states[$account.key] = @{ Task = $null; NextPoll = [datetime]::MinValue; Backoff = $pollSeconds; Resets = @{} }
+    $states[$account.key] = @{ Job = $null; NextPoll = [datetime]::MinValue; Wait = $pollSeconds; Resets = @() }
 }
 
 function Set-Status($account, $text) {
@@ -73,70 +52,79 @@ function Set-Status($account, $text) {
 }
 
 function Start-Request($account) {
-    $state = $states[$account.key]
-    $state.NextPoll = (Get-Date).AddSeconds($pollSeconds)
-    try {
-        $state.Task = $client.SendAsync((& "New-$($account.provider)UsageRequest" $account))
-    } catch {
-        Set-Status $account 'Sem login nesta conta'
+    $states[$account.key].Job = Start-ThreadJob -ArgumentList $PSScriptRoot, $account {
+        param($root, $account)
+        $ErrorActionPreference = 'Stop'
+        . "$root\common.ps1"
+        & "Get-$($account.provider)Usage" $account
     }
 }
 
 function Complete-Request($account) {
     $state = $states[$account.key]
-    $task = $state.Task
-    $state.Task = $null
+    $job = $state.Job
+    $state.Job = $null
     try {
-        $response = $task.GetAwaiter().GetResult()
-        $code = [int]$response.StatusCode
-        if ($code -eq 429) {
-            $state.Backoff = [Math]::Min($state.Backoff * 2, $maxBackoffSeconds)
-            $wait = [Math]::Max($state.Backoff, [int]$response.Headers.RetryAfter.Delta.TotalSeconds)
-            $state.NextPoll = (Get-Date).AddSeconds($wait)
-            Set-Status $account "Aguardando até $($state.NextPoll.ToString('HH:mm'))"
-            return
-        }
-        if ($code -eq 401) {
-            Set-Status $account 'Sessão expirada: abra a ferramenta desta conta'
-            return
-        }
-        if (-not $response.IsSuccessStatusCode) { throw "HTTP $code" }
-        $json = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult() | ConvertFrom-Json
-        $usage = & "ConvertFrom-$($account.provider)Usage" $json
-        $state.Backoff = $pollSeconds
-        foreach ($limit in $account.limits) { Update-Row $account $limit $usage[$limit] }
+        Update-Rows $account @(Receive-Job $job -ErrorAction Stop)
+        $state.Wait = $pollSeconds
         (Get-Control "name_$($account.key)").ToolTip = "Atualizado às $(Get-Date -Format 'HH:mm')"
         Set-Status $account ''
     } catch {
-        Set-Status $account "Falha: $($_.Exception.Message)"
+        $state.Wait = [Math]::Min($state.Wait * 2, $maxBackoffSeconds)
+        Set-Status $account $_.Exception.Message
+    } finally {
+        Remove-Job $job -Force
+        $state.NextPoll = (Get-Date).AddSeconds($state.Wait)
     }
 }
 
-function Update-Row($account, $limit, $data) {
-    if ($null -eq $data) { return }
-    $id = "$($account.key)_$limit"
-    $percent = [Math]::Round($data.Percent)
-    (Get-Control "percent_$id").Text = "$percent%"
-    $bar = Get-Control "bar_$id"
-    $bar.Width = 0.64 * [Math]::Min($percent, 100)
+function New-Row($limit) {
+    [xml]$row = @"
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid.ColumnDefinitions>
+    <ColumnDefinition Width="Auto" MinWidth="22"/><ColumnDefinition Width="70"/>
+    <ColumnDefinition Width="36"/><ColumnDefinition Width="42"/>
+  </Grid.ColumnDefinitions>
+  <TextBlock x:Name="label" Foreground="#8F8996" MaxWidth="80" TextTrimming="CharacterEllipsis" Margin="0,0,4,0"/>
+  <Border Grid.Column="1" Width="64" Height="6" CornerRadius="3" Background="#2A2730" HorizontalAlignment="Left" VerticalAlignment="Center">
+    <Border x:Name="bar" CornerRadius="3" HorizontalAlignment="Left"/>
+  </Border>
+  <TextBlock x:Name="percent" Grid.Column="2" Foreground="White" TextAlignment="Right"/>
+  <TextBlock x:Name="reset" Grid.Column="3" Foreground="#8F8996" TextAlignment="Right"/>
+</Grid>
+"@
+    $grid = [Windows.Markup.XamlReader]::Load([System.Xml.XmlNodeReader]::new($row))
+    $percent = [Math]::Round($limit.Percent)
+    $grid.FindName('label').Text = $limit.Label
+    $grid.FindName('percent').Text = "$percent%"
+    $bar = $grid.FindName('bar')
+    $bar.Width = 0.64 * [Math]::Min([Math]::Max($percent, 0), 100)
     $color = if ($percent -ge 80) { '#E5484D' } elseif ($percent -ge 50) { '#FF7A59' } else { '#D9F08C' }
     $bar.Background = [Windows.Media.BrushConverter]::new().ConvertFromString($color)
-    $states[$account.key].Resets[$limit] = $data.ResetsAt
-    Update-Countdown $account $limit
+    $grid
 }
 
-function Update-Countdown($account, $limit) {
-    $resets = $states[$account.key].Resets
-    if (-not $resets.ContainsKey($limit)) { return }
-    $label = Get-Control "reset_$($account.key)_$limit"
-    if ($null -eq $resets[$limit]) {
-        $label.Text = '—'
-        return
+function Update-Rows($account, $limits) {
+    $panel = Get-Control "rows_$($account.key)"
+    $panel.Children.Clear()
+    $states[$account.key].Resets = @(
+        foreach ($limit in $limits) {
+            $row = New-Row $limit
+            [void]$panel.Children.Add($row)
+            @{ Label = $row.FindName('reset'); At = $limit.ResetsAt }
+        }
+    )
+    Update-Countdown $account
+}
+
+function Update-Countdown($account) {
+    foreach ($reset in $states[$account.key].Resets) {
+        if ($null -eq $reset.At) { $reset.Label.Text = '—'; continue }
+        $left = $reset.At - [DateTimeOffset]::Now
+        $reset.Label.Text = if ($left.TotalSeconds -le 0) { '...' }
+            elseif ($left.TotalDays -ge 1) { "$($left.Days)d$($left.Hours)h" }
+            else { '{0}h{1:00}' -f $left.Hours, $left.Minutes }
     }
-    $left = $resets[$limit] - [DateTimeOffset]::Now
-    $label.Text = if ($left.TotalSeconds -le 0) { '...' }
-        elseif ($left.TotalDays -ge 1) { "$($left.Days)d$($left.Hours)h" }
-        else { '{0}h{1:00}' -f $left.Hours, $left.Minutes }
 }
 
 function Switch-Visibility {
@@ -145,14 +133,7 @@ function Switch-Visibility {
 
 function Set-Scale($value) {
     $script:scale = [Math]::Round([Math]::Min([Math]::Max($value, 0.8), 2.5), 2)
-    $right = $window.Left + $window.ActualWidth
-    $bottom = $window.Top + $window.ActualHeight
     $window.Content.LayoutTransform = [Windows.Media.ScaleTransform]::new($script:scale, $script:scale)
-    if ($window.IsVisible) {
-        $window.UpdateLayout()
-        $window.Left = $right - $window.ActualWidth
-        $window.Top = $bottom - $window.ActualHeight
-    }
     Set-Content $sizeFile $script:scale.ToString($invariant)
 }
 
@@ -222,6 +203,12 @@ $window.Add_PreviewMouseWheel({
         Set-Scale ($script:scale + $step)
     }
 })
+$window.Add_SizeChanged({
+    param($source, $change)
+    if ($change.PreviousSize.Height -eq 0) { return }
+    $window.Left -= $change.NewSize.Width - $change.PreviousSize.Width
+    $window.Top -= $change.NewSize.Height - $change.PreviousSize.Height
+})
 $window.Add_Closed({ [Windows.Threading.Dispatcher]::CurrentDispatcher.InvokeShutdown() })
 
 $timer = [Windows.Threading.DispatcherTimer]::new()
@@ -229,12 +216,12 @@ $timer.Interval = [TimeSpan]::FromSeconds(1)
 $timer.Add_Tick({
     foreach ($account in $accounts) {
         $state = $states[$account.key]
-        if ($state.Task) {
-            if ($state.Task.IsCompleted) { Complete-Request $account }
+        if ($state.Job) {
+            if ($state.Job.State -notin 'NotStarted', 'Running') { Complete-Request $account }
         } elseif ((Get-Date) -ge $state.NextPoll) {
             Start-Request $account
         }
-        foreach ($limit in $account.limits) { Update-Countdown $account $limit }
+        Update-Countdown $account
     }
 })
 
@@ -250,7 +237,7 @@ $timer.Start()
 [Windows.Threading.Dispatcher]::Run()
 $timer.Stop()
 $tray.Dispose()
-$client.Dispose()
+Get-Job | Remove-Job -Force
 if ($uninstall -and $PSScriptRoot -eq "$env:LOCALAPPDATA\Quomi") {
     Set-Location $env:TEMP
     Remove-Item $PSScriptRoot -Recurse -Force

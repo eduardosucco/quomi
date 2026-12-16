@@ -1,19 +1,51 @@
 $Providers = [ordered]@{
-    claude  = @{ Label = 'Claude'; Ready = $true; Limits = '5h', '7d' }
-    chatgpt = @{ Label = 'ChatGPT'; Ready = $false }
-    gemini  = @{ Label = 'Gemini'; Ready = $false }
+    claude = @{ Label = 'Claude'; Command = 'claude'; MultiAccount = $true }
+    codex  = @{ Label = 'ChatGPT'; Command = 'codex'; MultiAccount = $true }
+    gemini = @{ Label = 'Gemini'; Command = 'agy'; MultiAccount = $false }
 }
-foreach ($providerId in @($Providers.Keys)) {
-    if ($Providers[$providerId].Ready) { . "$PSScriptRoot\providers\$providerId.ps1" }
-}
+foreach ($providerId in @($Providers.Keys)) { . "$PSScriptRoot\providers\$providerId.ps1" }
 $AppDir = $PSScriptRoot
 
-function Get-ReadyProviders { $Providers.Keys | Where-Object { $Providers[$_].Ready } }
+function Get-CliPath($command) {
+    (Get-Command $command -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+}
+
+function Test-Provider($id) { [bool](Get-CliPath $Providers[$id].Command) }
 
 function Get-ConnectedAccounts {
-    foreach ($provider in Get-ReadyProviders) {
-        & "Get-$($provider)Accounts" | Where-Object connected
+    foreach ($id in $Providers.Keys) {
+        if (Test-Provider $id) { & "Get-$($id)Accounts" | Where-Object connected }
     }
+}
+
+function Get-AccountNames($prefix, $markers) {
+    ''
+    Get-ChildItem $env:USERPROFILE -Directory -Force -Filter "$prefix-*" |
+        Where-Object { $dir = $_.FullName; $markers | Where-Object { Test-Path "$dir\$_" } } |
+        ForEach-Object { $_.Name.Substring($prefix.Length + 1) } |
+        Where-Object { $_ -cmatch '^[a-z0-9-]{1,20}$' }
+}
+
+function New-Account($provider, $name, $dir, $connected) {
+    [pscustomobject]@{
+        provider  = $provider
+        name      = $name
+        label     = if ($name) { $name } else { 'principal' }
+        dir       = $dir
+        connected = [bool]$connected
+    }
+}
+
+function Remove-AccountDir($dir) {
+    if (-not (Test-Path $dir)) { return }
+    Add-Type -AssemblyName Microsoft.VisualBasic
+    [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($dir, 'OnlyErrorDialogs', 'SendToRecycleBin')
+}
+
+function Start-Script($script, $name) {
+    $arguments = @('-NoProfile', '-File', "`"$AppDir\providers\$script`"")
+    if ($name) { $arguments += $name }
+    Start-Process pwsh -ArgumentList $arguments
 }
 
 function Open-PrivateWindow($url) {

@@ -7,15 +7,24 @@ $listener.Prefixes.Add($url)
 try { $listener.Start() } catch { Start-Process $url; return }
 Start-Process $url
 
+function Get-AccountList($id) {
+    if (-not (Test-Provider $id)) { return }
+    & "Get-$($id)Accounts" | ForEach-Object {
+        $details = if ($_.connected) { & "Get-$($id)Details" $_ } else { '' }
+        [pscustomobject]@{ name = $_.name; label = $_.label; connected = $_.connected; details = $details }
+    }
+}
+
 function Get-ProviderList {
     foreach ($id in $Providers.Keys) {
-        $accounts = if ($Providers[$id].Ready) {
-            @(& "Get-$($id)Accounts" | ForEach-Object {
-                $details = if ($_.connected) { & "Get-$($id)Details" $_ } else { '' }
-                [pscustomobject]@{ name = $_.name; label = $_.label; connected = $_.connected; details = $details }
-            })
-        } else { @() }
-        [pscustomobject]@{ id = $id; label = $Providers[$id].Label; ready = $Providers[$id].Ready; accounts = $accounts }
+        [pscustomobject]@{
+            id       = $id
+            label    = $Providers[$id].Label
+            command  = $Providers[$id].Command
+            ready    = Test-Provider $id
+            multi    = $Providers[$id].MultiAccount
+            accounts = @(Get-AccountList $id)
+        }
     }
 }
 
@@ -31,7 +40,7 @@ function Test-Request($request, $provider, $name) {
     $request.HttpMethod -eq 'POST' -and
         $request.Headers['X-Token'] -eq $token -and
         $name -cmatch '^[a-z0-9-]{0,20}$' -and
-        (-not $provider -or $provider -in @(Get-ReadyProviders))
+        (-not $provider -or $provider -in @($Providers.Keys))
 }
 
 $running = $true

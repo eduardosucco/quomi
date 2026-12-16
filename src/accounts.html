@@ -45,7 +45,7 @@
   <input id="name" placeholder="nome da conta (ex.: pessoal)" pattern="[a-z0-9\-]{1,20}" title="letras minúsculas, números e hífen" required>
   <button class="green" data-icon="plus">Adicionar</button>
 </form>
-<footer>Após conectar, cole o código na janela que abrir e clique em Atualizar. Reinicie o widget para ver a mudança.</footer>
+<footer>Após conectar, conclua o login na janela que abrir e clique em Atualizar. Reinicie o widget para ver a mudança.</footer>
 <script>
 const token = '__TOKEN__';
 const icons = {
@@ -105,14 +105,16 @@ function renderAccount(provider, account) {
 
 function renderProvider(provider) {
   const title = element('h2', { textContent: provider.label });
-  if (!provider.ready) title.append(element('em', { textContent: 'em breve' }));
+  if (!provider.ready) title.append(element('em', { textContent: `instale o comando ${provider.command}` }));
   return [title, ...provider.accounts.map(account => renderAccount(provider, account))];
 }
 
 async function load() {
-  const providers = await (await post('list')).json();
+  const response = await post('list');
+  if (!response.ok) { list.textContent = 'Não foi possível ler as contas. Encerre e abra de novo.'; return; }
+  const providers = await response.json();
   list.replaceChildren(...providers.flatMap(renderProvider));
-  providerSelect.replaceChildren(...providers.filter(p => p.ready).map(p => element('option', { textContent: p.label, value: p.id })));
+  providerSelect.replaceChildren(...providers.filter(p => p.ready && p.multi).map(p => element('option', { textContent: p.label, value: p.id })));
 }
 
 document.querySelectorAll('[data-icon]').forEach(button => addIcon(button, button.dataset.icon));

@@ -1,48 +1,81 @@
-<img src="assets/logo.svg" width="64" alt="Logo do Quomi">
+<img src="assets/logo.svg" width="72" alt="Logo do Quomi">
 
 # Quomi
 
-Um widget para Windows que mostra quanto você já usou da cota do Claude Code, em todas as suas contas, e quando cada uma renova. Ele fica num canto da tela.
+Um widget para Windows que mostra quanto você já usou da cota de cada conta de IA e quando ela renova.
+
+[Baixar o Quomi.cmd](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.cmd)
+
+## Funcionalidades
+
+| Funcionalidade | O que faz |
+|---|---|
+| Várias contas | Mostra contas pessoais e de trabalho lado a lado |
+| Login em janela anônima | Evita misturar com a conta já aberta no navegador |
+| Gerenciador de contas | Conecta, desconecta e exclui numa página local |
+| Sempre visível | Fica por cima das outras janelas, se você quiser |
+| Tamanho ajustável | De 80% a 250% |
+| Início com o Windows | Opcional, escolhido na instalação |
+
+## Provedores
+
+| Provedor | Ferramenta necessária | Contas | Situação |
+|---|---|---|---|
+| Claude | [Claude Code](https://code.claude.com) | Várias | Funciona |
+| ChatGPT | [Codex CLI](https://github.com/openai/codex) | Várias | Em teste |
+| Gemini | [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) | Uma | Em teste, a leitura da cota pode falhar |
 
 ## Instalar
 
-Baixe o [Quomi.cmd](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.cmd) e dê duplo clique.
+1. Baixe o `Quomi.cmd`.
+2. Dê duplo clique.
 
-Você precisa de Windows 10 ou 11 e do [Claude Code](https://code.claude.com). Se faltar o PowerShell 7, o instalador pergunta se pode instalar. Ele também pergunta se o Quomi deve abrir junto com o Windows.
+Funciona no Windows 10 e 11. Se faltar o PowerShell 7, o instalador pergunta se pode instalar.
 
-O arquivo não é assinado, então o Windows pode bloquear na primeira vez. Nesse caso, clique em "Mais informações" e depois em "Executar assim mesmo".
+O arquivo não é assinado. Se o Windows bloquear, clique em "Mais informações" e em "Executar assim mesmo".
 
 ## Conectar uma conta
 
-Clique com o botão direito no widget e abra "Gerenciar contas". Dê um nome à conta, clique em "Adicionar" e entre pela janela anônima que abrir. Cole o código no terminal e reinicie o widget.
+1. Clique com o botão direito no widget e abra "Gerenciar contas".
+2. Escolha o provedor, dê um nome e clique em "Adicionar".
+3. Entre pela janela anônima e siga as instruções do terminal.
+4. Reinicie o widget.
 
-Para tirar uma conta, desconecte e depois exclua. A pasta dela vai para a Lixeira. A conta principal não pode ser excluída.
+Para tirar uma conta, desconecte e depois exclua. A pasta vai para a Lixeira. A conta principal não pode ser excluída.
 
-## Usar
+## Comandos
 
-Arraste para mover. Um duplo clique esconde o widget, e o ícone perto do relógio traz de volta. Ctrl com a rolagem do mouse muda o tamanho.
+| Para | Faça |
+|---|---|
+| Mover | Arraste o widget |
+| Esconder ou mostrar | Duplo clique no widget ou clique no ícone perto do relógio |
+| Mudar o tamanho | Ctrl com a rolagem, ou botão direito em "Tamanho" |
+| Fixar por cima | Botão direito, "Configurações", "Sempre visível" |
+| Abrir com o Windows | Botão direito, "Configurações", "Iniciar com o Windows" |
+| Atualizar agora | Botão direito, "Atualizar agora" |
+| Desinstalar | Botão direito, "Desinstalar" |
 
-O botão direito abre o restante: tamanho, atualização, gerenciamento de contas, desinstalação e, em "Configurações", sempre visível e início com o Windows.
-
-Cada conta tem duas barras, a de 5 horas e a de 7 dias. Elas ficam laranja a partir de 50% e vermelhas a partir de 80%.
+As barras ficam laranja a partir de 50% e vermelhas a partir de 80%.
 
 ## Privacidade
 
-O Quomi não tem servidor, cadastro nem telemetria. O login é feito pelo próprio Claude Code. Para consultar o uso, o Quomi lê a sessão salva no seu computador e a envia somente para a Anthropic.
+O Quomi não tem servidor, cadastro nem telemetria, e o login é sempre o da ferramenta oficial.
 
-Essa consulta usa uma interface que a Anthropic não documenta. Ela pode parar de funcionar sem aviso.
-
-ChatGPT e Gemini ainda não são suportados.
+No ChatGPT e no Gemini, o uso é consultado pela própria ferramenta. No Claude, o Quomi lê a sessão salva no computador e a envia somente para a Anthropic, por uma interface não documentada que pode parar de funcionar.
 
 ## Desenvolvimento
 
-`src` tem o widget, a página de contas e os provedores. `assets` tem a logo. `tools` gera o ícone e o instalador:
+| Pasta | Conteúdo |
+|---|---|
+| `src` | Widget, página de contas e provedores |
+| `assets` | Logo e ícone |
+| `tools` | Geração do ícone e do instalador |
 
 ```bash
 python3 tools/build.py
 ```
 
-Para um novo provedor, crie `src/providers/<id>.ps1` seguindo o `claude.ps1` e marque `Ready` em `src/common.ps1`.
+Para um novo provedor, crie `src/providers/<id>.ps1` seguindo o `codex.ps1` e registre em `src/common.ps1`.
 
 ---
 

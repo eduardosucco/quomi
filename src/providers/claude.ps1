@@ -1,72 +1,56 @@
-$ClaudeProviderDir = $PSScriptRoot
-
 function Get-ClaudeConfigDir($name) {
     if ($name) { "$env:USERPROFILE\.claude-$name" } else { "$env:USERPROFILE\.claude" }
 }
 
 function Get-ClaudeAccounts {
-    $extra = Get-ChildItem $env:USERPROFILE -Directory -Force -Filter '.claude-*' |
-        Where-Object { (Test-Path "$($_.FullName)\.claude.json") -or (Test-Path "$($_.FullName)\.credentials.json") } |
-        ForEach-Object { $_.Name -replace '^\.claude-' } |
-        Where-Object { $_ -cmatch '^[a-z0-9-]{1,20}$' }
-    foreach ($name in @('') + @($extra)) {
+    foreach ($name in Get-AccountNames '.claude' '.claude.json', '.credentials.json') {
         $dir = Get-ClaudeConfigDir $name
-        [pscustomobject]@{
-            provider  = 'claude'
-            name      = $name
-            label     = if ($name) { $name } else { 'principal' }
-            dir       = $dir
-            connected = Test-Path "$dir\.credentials.json"
-        }
+        New-Account 'claude' $name $dir (Test-Path "$dir\.credentials.json")
     }
-}
-
-function Invoke-ClaudeAuth($name, $action) {
-    if ($name) { $env:CLAUDE_CONFIG_DIR = Get-ClaudeConfigDir $name }
-    try { claude auth $action } finally { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }
 }
 
 function Get-ClaudeDetails($account) {
     try {
-        $status = Invoke-ClaudeAuth $account.name 'status' | Out-String | ConvertFrom-Json
-        "$($status.email) · $($status.subscriptionType)"
+        $root = if ($account.name) { $account.dir } else { $env:USERPROFILE }
+        $config = Get-Content "$root\.claude.json" -Raw | ConvertFrom-Json -AsHashtable
+        $credentials = Get-Content "$($account.dir)\.credentials.json" -Raw | ConvertFrom-Json
+        "$($config.oauthAccount.emailAddress) · $($credentials.claudeAiOauth.subscriptionType)"
     } catch { '' }
 }
 
-function Connect-ClaudeAccount($name) {
-    $arguments = @('-NoProfile', '-File', "`"$ClaudeProviderDir\claude-connect.ps1`"")
-    if ($name) { $arguments += $name }
-    Start-Process pwsh -ArgumentList $arguments
-}
+function Connect-ClaudeAccount($name) { Start-Script 'claude-connect.ps1' $name }
 
-function Disconnect-ClaudeAccount($name) { Invoke-ClaudeAuth $name 'logout' | Out-Null }
+function Disconnect-ClaudeAccount($name) {
+    if ($name) { $env:CLAUDE_CONFIG_DIR = Get-ClaudeConfigDir $name }
+    try { claude auth logout | Out-Null } finally { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }
+}
 
 function Remove-ClaudeAccount($name) {
     $dir = Get-ClaudeConfigDir $name
-    if (-not $name -or -not (Test-Path $dir) -or (Test-Path "$dir\.credentials.json")) { return }
-    Add-Type -AssemblyName Microsoft.VisualBasic
-    [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($dir, 'OnlyErrorDialogs', 'SendToRecycleBin')
+    if ($name -and -not (Test-Path "$dir\.credentials.json")) { Remove-AccountDir $dir }
 }
 
-function New-ClaudeUsageRequest($account) {
-    $credentials = Get-Content "$($account.dir)\.credentials.json" -Raw -ErrorAction Stop | ConvertFrom-Json
-    $token = $credentials.claudeAiOauth.accessToken
-    if (-not $token) { throw 'sem token' }
-    $request = [System.Net.Http.HttpRequestMessage]::new('Get', 'https://api.anthropic.com/api/oauth/usage')
-    $request.Headers.Add('Authorization', "Bearer $token")
-    $request.Headers.Add('anthropic-beta', 'oauth-2025-04-20')
-    $request.Headers.Add('User-Agent', 'claude-code/2.1.337')
-    $request
-}
-
-function ConvertFrom-ClaudeUsage($usage) {
-    @{ '5h' = ConvertFrom-ClaudeWindow $usage.five_hour; '7d' = ConvertFrom-ClaudeWindow $usage.seven_day }
-}
-
-function ConvertFrom-ClaudeWindow($data) {
-    if ($null -eq $data) { return $null }
-    @{
-        Percent  = [double]$data.utilization
-        ResetsAt = if ($data.resets_at) { [DateTimeOffset]$data.resets_at }
+function Get-ClaudeUsage($account) {
+    $credentials = Get-Content "$($account.dir)\.credentials.json" -Raw | ConvertFrom-Json
+    $headers = @{
+        Authorization    = "Bearer $($credentials.claudeAiOauth.accessToken)"
+        'anthropic-beta' = 'oauth-2025-04-20'
+    }
+    try {
+        $usage = Invoke-RestMethod 'https://api.anthropic.com/api/oauth/usage' -Headers $headers -UserAgent 'claude-code/2.1.337' -TimeoutSec 10
+    } catch {
+        switch ([int]$_.Exception.Response.StatusCode) {
+            401 { throw 'Sessão expirada: abra o Claude Code' }
+            429 { throw 'Muitas consultas, aguardando' }
+            default { throw }
+        }
+    }
+    foreach ($window in @{ Label = '5h'; Data = $usage.five_hour }, @{ Label = '7d'; Data = $usage.seven_day }) {
+        if ($null -eq $window.Data) { continue }
+        @{
+            Label    = $window.Label
+            Percent  = [double]$window.Data.utilization
+            ResetsAt = if ($window.Data.resets_at) { [DateTimeOffset]$window.Data.resets_at }
+        }
     }
 }
