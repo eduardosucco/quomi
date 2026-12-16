@@ -1,6 +1,6 @@
 # Quomi multiplataforma: guia de teste
 
-O Quomi mostra num widget quanto da cota do Claude, do ChatGPT e do Gemini você já usou. Esta é a primeira versão para Windows, macOS e Linux. Ela ainda não é assinada, então o sistema vai pedir confirmação na primeira abertura.
+O Quomi mostra num widget quanto da cota do Claude, do ChatGPT e do Gemini você já usou. Esta é a primeira versão para macOS e Linux; no Windows ele já existia. Ela ainda não é assinada, então o sistema vai pedir confirmação na primeira abertura.
 
 ## Antes de começar
 
@@ -15,20 +15,20 @@ O Quomi lê a cota pelas ferramentas de linha de comando de cada serviço. Insta
 ## Instalar
 
 ### Windows 10 e 11
-1. Baixe `Quomi_0.9.0_x64-setup.exe` e abra.
-2. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**.
+1. Baixe o `Quomi.zip`, abra e dê duplo clique no **Quomi.cmd**. Não precisa extrair.
+2. Se o Windows pedir confirmação, clique em **Mais informações** e em **Executar assim mesmo**.
 3. O ícone do Quomi aparece na bandeja, perto do relógio.
 
 ### macOS (Intel e Apple Silicon)
-1. Baixe `Quomi_0.9.0_universal.dmg`, abra e arraste o Quomi para **Aplicativos**.
+1. Baixe `Quomi.dmg`, abra e arraste o Quomi para **Aplicativos**.
 2. Na primeira abertura o macOS bloqueia. Abra **Ajustes do Sistema > Privacidade e Segurança**, role até o aviso do Quomi e clique em **Abrir Mesmo Assim**.
    - Se aparecer "o app está danificado", rode no Terminal: `xattr -dr com.apple.quarantine /Applications/Quomi.app`
 3. O Quomi fica na barra de menus, no alto da tela, sem ícone no Dock.
 4. Para ler o Claude, o macOS pode pedir acesso ao item "Claude Code-credentials" do Keychain. Clique em **Sempre Permitir**.
 
 ### Linux
-- **Ubuntu, Mint, Debian:** baixe o `.deb` e instale com `sudo apt install ./Quomi_0.9.0_amd64.deb`.
-- **Outras distros:** baixe o `.AppImage`, rode `chmod +x Quomi_*.AppImage` e abra.
+- **Ubuntu, Mint, Debian:** baixe o `.deb` e instale com `sudo apt install ./Quomi.deb`.
+- **Outras distros:** baixe o `.AppImage`, rode `chmod +x Quomi.AppImage` e abra.
 - **GNOME:** o ícone na bandeja só aparece com a extensão "AppIndicator and KStatusNotifierItem Support".
 - **Wayland:** a posição do widget e a opção "Sempre visível" podem não funcionar. No X11 funcionam.
 

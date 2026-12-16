@@ -1,14 +1,14 @@
-name: App multiplataforma
+name: App macOS e Linux
 
 on:
   push:
-    tags: ['windows-v*', 'macos-v*', 'linux-v*']
+    tags: ['macos-v*', 'linux-v*']
 
 jobs:
   build:
     permissions:
       contents: write
-    runs-on: ${{ startsWith(github.ref_name, 'windows') && 'windows-latest' || startsWith(github.ref_name, 'macos') && 'macos-latest' || 'ubuntu-22.04' }}
+    runs-on: ${{ startsWith(github.ref_name, 'macos') && 'macos-latest' || 'ubuntu-22.04' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -34,25 +34,29 @@ jobs:
         working-directory: app/src-tauri
         run: cargo test
 
-      - run: npm ci
+      - name: Build
         working-directory: app
-
-      - name: Nome do release
-        id: release
-        shell: bash
         run: |
-          os="${GITHUB_REF_NAME%%-v*}"
-          case "$os" in windows) label=Windows;; macos) label=macOS;; *) label=Linux;; esac
-          echo "name=Quomi $label ${GITHUB_REF_NAME#*-v}" >> "$GITHUB_OUTPUT"
+          npm ci
+          npx tauri build ${{ runner.os == 'macOS' && '--target universal-apple-darwin' || '' }}
 
-      - uses: tauri-apps/tauri-action@v0
+      - name: Publicar no release fixo do sistema
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          projectPath: app
-          tagName: ${{ github.ref_name }}
-          releaseName: ${{ steps.release.outputs.name }}
-          releaseBody: 'Versão de teste do app multiplataforma. Instruções em app/TESTE.md.'
-          releaseDraft: false
-          prerelease: true
-          args: ${{ runner.os == 'macOS' && '--target universal-apple-darwin' || '' }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${GITHUB_REF_NAME#*-v}"
+          bundle=app/src-tauri/target
+          mkdir out
+          if [ "$RUNNER_OS" = macOS ]; then
+            tag=macos; title="Quomi para macOS $version"
+            cp $bundle/universal-apple-darwin/release/bundle/dmg/*.dmg out/Quomi.dmg
+          else
+            tag=linux; title="Quomi para Linux $version"
+            cp $bundle/release/bundle/deb/*.deb out/Quomi.deb
+            cp $bundle/release/bundle/appimage/*.AppImage out/Quomi.AppImage
+          fi
+          notes="Versão $version. Instalação: https://github.com/$GITHUB_REPOSITORY#instalação"
+          gh release view $tag >/dev/null 2>&1 || gh release create $tag --prerelease --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+          gh release upload $tag out/* --clobber
+          gh release edit $tag --title "$title" --notes "$notes"

@@ -8,13 +8,12 @@ Um widget pequeno no canto da tela que mostra a cota de cada conta de Claude, Ch
 
 ## Download
 
-| Sistema | Arquivo | Situação |
-|---|---|---|
-| **Windows 10 e 11** | [Quomi.zip](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.zip) | Estável |
-| Windows 10 e 11 (app novo) | [Quomi_0.9.0_x64-setup.exe](https://github.com/eduardosucco/quomi/releases/download/windows-v0.9.0-beta.1/Quomi_0.9.0_x64-setup.exe) | Teste |
-| **macOS** (Intel e Apple Silicon) | [Quomi_0.9.0_universal.dmg](https://github.com/eduardosucco/quomi/releases/download/macos-v0.9.0-beta.1/Quomi_0.9.0_universal.dmg) | Teste |
-| **Linux** (Ubuntu, Mint, Debian) | [Quomi_0.9.0_amd64.deb](https://github.com/eduardosucco/quomi/releases/download/linux-v0.9.0-beta.1/Quomi_0.9.0_amd64.deb) | Teste |
-| **Linux** (outras distros) | [Quomi_0.9.0_amd64.AppImage](https://github.com/eduardosucco/quomi/releases/download/linux-v0.9.0-beta.1/Quomi_0.9.0_amd64.AppImage) | Teste |
+| Sistema | Download |
+|---|---|
+| **Windows 10 e 11** | [Quomi.zip](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.zip) |
+| **macOS** (Intel e Apple Silicon) | [Quomi.dmg](https://github.com/eduardosucco/quomi/releases/download/macos/Quomi.dmg) |
+| **Linux** (Ubuntu, Mint, Debian) | [Quomi.deb](https://github.com/eduardosucco/quomi/releases/download/linux/Quomi.deb) |
+| **Linux** (outras distros) | [Quomi.AppImage](https://github.com/eduardosucco/quomi/releases/download/linux/Quomi.AppImage) |
 
 Grátis. Passo a passo de cada sistema em [Instalação](#instalação).
 
@@ -57,20 +56,14 @@ Antes, instale e faça login na ferramenta de pelo menos um provedor (veja [Prov
 
 ### Windows 10 e 11
 
-**Estável (`Quomi.zip`)**
 1. Baixe o `Quomi.zip`, abra e dê duplo clique no **Quomi.cmd**. Não precisa extrair.
 2. Se faltar o PowerShell 7, o instalador oferece instalar.
 3. Se o Windows pedir confirmação, clique em **Mais informações** e em **Executar assim mesmo**.
 4. Para remover: botão direito no widget > **Desinstalar**.
 
-**App novo, em teste (`Quomi_0.9.0_x64-setup.exe`)**
-1. Baixe e abra o instalador. Na tela "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**.
-2. O ícone aparece na bandeja, perto do relógio.
-3. Para remover: **Configurações do Windows > Aplicativos > Quomi > Desinstalar**.
-
 ### macOS (Intel e Apple Silicon)
 
-1. Baixe o `Quomi_0.9.0_universal.dmg`, abra e arraste o Quomi para **Aplicativos**.
+1. Baixe o `Quomi.dmg`, abra e arraste o Quomi para **Aplicativos**.
 2. Na primeira abertura o macOS bloqueia, porque o app ainda não é assinado. Abra **Ajustes do Sistema > Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
    - Se aparecer "o app está danificado", rode no Terminal: `xattr -dr com.apple.quarantine /Applications/Quomi.app`
 3. O Quomi fica na barra de menus, no alto da tela, sem ícone no Dock.
@@ -81,14 +74,14 @@ Antes, instale e faça login na ferramenta de pelo menos um provedor (veja [Prov
 
 **Ubuntu, Mint e Debian (`.deb`)**
 ```bash
-sudo apt install ./Quomi_0.9.0_amd64.deb
+sudo apt install ./Quomi.deb
 ```
 Para remover: `sudo apt remove quomi`.
 
 **Outras distros (`.AppImage`)**
 ```bash
-chmod +x Quomi_0.9.0_amd64.AppImage
-./Quomi_0.9.0_amd64.AppImage
+chmod +x Quomi.AppImage
+./Quomi.AppImage
 ```
 Para remover: apague o arquivo.
 
@@ -98,7 +91,7 @@ Para remover: apague o arquivo.
 
 ### Depois de instalar
 
-1. Clique com o botão direito no widget e abra **Configurações**. Sem nenhuma conta conectada, elas abrem sozinhas no app novo.
+1. Clique com o botão direito no widget e abra **Configurações**. No macOS e no Linux, sem nenhuma conta conectada, elas abrem sozinhas.
 2. Em **Contas**, escolha o provedor, dê um nome à conta e clique em **Adicionar**.
 3. Conclua o login no navegador que abrir. A conta aparece no widget em alguns segundos.
 
