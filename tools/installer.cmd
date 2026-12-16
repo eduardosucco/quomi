@@ -16,6 +16,7 @@ if not exist "%PWSH%" goto end
 
 :install
 "%PWSH%" -NoProfile -ExecutionPolicy Bypass -Command "iex ((Get-Content -LiteralPath $env:QUOMI_SELF -Raw) -split '#QUOMI-PS1#')[-1]"
+if not errorlevel 1 exit /b
 
 :end
 pause
@@ -51,8 +52,6 @@ Remove-Item $zip
 
 . "$target\common.ps1"
 New-QuomiShortcut 'Desktop'
-$answer = Read-Host 'Iniciar o Quomi junto com o Windows? (S/N)'
-Set-Startup ($answer -match '^\s*s')
 
 Invoke-Item (Get-ShortcutPath 'Desktop')
-Write-Host 'Quomi instalado. Para mudar a inicialização: botão direito > Configurações.'
+Write-Host 'Quomi instalado. Opções: botão direito no widget > Configurações.'

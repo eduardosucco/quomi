@@ -15,7 +15,7 @@ Um widget para Windows que mostra quanto você já usou da cota de cada conta de
 | Gerenciador de contas | Conecta, desconecta e exclui numa página local |
 | Sempre visível | Fica por cima das outras janelas, se você quiser |
 | Tamanho ajustável | De 80% a 250% |
-| Início com o Windows | Opcional, escolhido na instalação |
+| Início com o Windows | Desligado por padrão, você ativa no widget |
 
 ## Provedores
 
