@@ -41,6 +41,13 @@ function Connect-ClaudeAccount($name) {
 
 function Disconnect-ClaudeAccount($name) { Invoke-ClaudeAuth $name 'logout' | Out-Null }
 
+function Remove-ClaudeAccount($name) {
+    $dir = Get-ClaudeConfigDir $name
+    if (-not $name -or -not (Test-Path $dir) -or (Test-Path "$dir\.credentials.json")) { return }
+    Add-Type -AssemblyName Microsoft.VisualBasic
+    [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($dir, 'OnlyErrorDialogs', 'SendToRecycleBin')
+}
+
 function New-ClaudeUsageRequest($account) {
     $credentials = Get-Content "$($account.dir)\.credentials.json" -Raw -ErrorAction Stop | ConvertFrom-Json
     $token = $credentials.claudeAiOauth.accessToken

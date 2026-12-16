@@ -6,30 +6,33 @@ from pathlib import Path
 
 GRID = 256
 BACKGROUND = (13, 15, 18)
-TRACK = (42, 39, 48)
-BARS = [
-    (64, 112, (255, 106, 0)),
-    (112, 96, (217, 240, 140)),
-    (160, 56, (217, 240, 140)),
+TRACK, ORANGE, LIME, YELLOW = (74, 59, 85), (255, 106, 0), (217, 240, 140), (255, 197, 61)
+STROKES = [
+    ((72, 62), (72, 194), ORANGE),
+    ((118, 128), (150, 160), YELLOW),
+    ((118, 128), (167, 79), LIME),
+    ((118, 128), (184, 62), TRACK),
+    ((118, 128), (184, 194), TRACK),
 ]
-BAR_X, BAR_HEIGHT, TRACK_WIDTH, CORNER = 56, 32, 144, 56
+HALF_STROKE, CORNER = 18, 56
 
 
-def inside_rounded(x, y, left, top, width, height, radius):
-    cx = min(max(x, left + radius), left + width - radius)
-    cy = min(max(y, top + radius), top + height - radius)
-    return (x - cx) ** 2 + (y - cy) ** 2 <= radius ** 2
+def inside_tile(x, y):
+    cx = min(max(x, CORNER), GRID - CORNER)
+    cy = min(max(y, CORNER), GRID - CORNER)
+    return (x - cx) ** 2 + (y - cy) ** 2 <= CORNER ** 2
+
+
+def inside_stroke(x, y, start, end):
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    t = min(max(((x - start[0]) * dx + (y - start[1]) * dy) / (dx * dx + dy * dy), 0), 1)
+    return (x - start[0] - t * dx) ** 2 + (y - start[1] - t * dy) ** 2 <= HALF_STROKE ** 2
 
 
 def color_at(x, y):
-    if not inside_rounded(x, y, 0, 0, GRID, GRID, CORNER):
+    if not inside_tile(x, y):
         return None
-    for top, fill, rgb in BARS:
-        if inside_rounded(x, y, BAR_X, top, fill, BAR_HEIGHT, BAR_HEIGHT / 2):
-            return rgb
-        if inside_rounded(x, y, BAR_X, top, TRACK_WIDTH, BAR_HEIGHT, BAR_HEIGHT / 2):
-            return TRACK
-    return BACKGROUND
+    return next((rgb for start, end, rgb in STROKES if inside_stroke(x, y, start, end)), BACKGROUND)
 
 
 def render(size, samples=4):

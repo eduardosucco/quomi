@@ -62,6 +62,7 @@ while ($running) {
         }
         '/api/login' { & "Connect-$($provider)Account" $name }
         '/api/logout' { & "Disconnect-$($provider)Account" $name }
+        '/api/delete' { & "Remove-$($provider)Account" $name }
         '/api/quit' { $running = $false }
     }
     Send-Response $context 'ok' 'text/plain'

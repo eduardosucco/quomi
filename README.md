@@ -54,7 +54,7 @@ Botão direito no widget → **Gerenciar contas**. A página abre no seu navegad
 3. Cole o código exibido na janela do terminal que abriu.
 4. Clique em **Atualizar** na página e reinicie o widget.
 
-Para remover uma conta, use **Desconectar** na mesma página.
+Para remover uma conta, use **Desconectar** e depois **Excluir**: a pasta da conta vai para a Lixeira. A conta principal não pode ser excluída.
 
 ## Usar
 
@@ -117,7 +117,7 @@ tools/
   make-icon.py          gera o ícone
 ```
 
-**Adicionar um provedor:** crie `src/providers/<id>.ps1` com as funções `Get-<id>Accounts`, `Get-<id>Details`, `Connect-<id>Account`, `Disconnect-<id>Account`, `New-<id>UsageRequest` e `ConvertFrom-<id>Usage`, e marque o provedor como `Ready` em `common.ps1`.
+**Adicionar um provedor:** crie `src/providers/<id>.ps1` com as funções `Get-<id>Accounts`, `Get-<id>Details`, `Connect-<id>Account`, `Disconnect-<id>Account`, `Remove-<id>Account`, `New-<id>UsageRequest` e `ConvertFrom-<id>Usage`, e marque o provedor como `Ready` em `common.ps1`.
 
 ---
 
