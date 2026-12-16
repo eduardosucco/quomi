@@ -43,7 +43,8 @@ function Test-Request($request, $provider, $name) {
     $request.HttpMethod -eq 'POST' -and
         $request.Headers['X-Token'] -eq $token -and
         $name -cmatch '^[a-z0-9-]{0,20}$' -and
-        (-not $provider -or $provider -in @($Providers.Keys))
+        (-not $provider -or $provider -in @($Providers.Keys)) -and
+        $label.Length -le 30 -and $label -notmatch '\p{C}'
 }
 
 $running = $true
@@ -53,9 +54,12 @@ while ($running) {
     $path = $request.Url.AbsolutePath
     $provider = [string]$request.QueryString['provider']
     $name = [string]$request.QueryString['name']
+    $label = ([string]$request.QueryString['label']).Trim()
 
     if ($request.HttpMethod -eq 'GET' -and $path -eq '/') {
-        $page = (Get-Content "$PSScriptRoot\accounts.html" -Raw).Replace('__TOKEN__', $token)
+        $theme = Get-Theme
+        $css = ($theme.Keys | ForEach-Object { "--$($_.ToLower()): $($theme[$_])" }) -join '; '
+        $page = (Get-Content "$PSScriptRoot\accounts.html" -Raw).Replace('__TOKEN__', $token).Replace('__THEME__', $css)
         Send-Response $context $page 'text/html'
         continue
     }
@@ -73,7 +77,8 @@ while ($running) {
             '/api/list' { $body, $type = (ConvertTo-Json @(Get-ProviderList) -Depth 5), 'application/json' }
             '/api/login' { & "Connect-$($provider)Account" $name }
             '/api/logout' { & "Disconnect-$($provider)Account" $name; Request-WidgetReload }
-            '/api/delete' { & "Remove-$($provider)Account" $name }
+            '/api/delete' { & "Remove-$($provider)Account" $name; Set-AccountLabel $provider $name '' }
+            '/api/rename' { Set-AccountLabel $provider $name $label; Request-WidgetReload }
             '/api/enable' { if ($Providers[$provider].OptIn) { Set-Option $provider $true; Request-WidgetReload } }
             '/api/quit' { $running = $false }
         }

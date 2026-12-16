@@ -27,7 +27,8 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 | **Contagem até a renovação** | Você sabe se vale esperar ou trocar de conta |
 | **Cores que avisam** | Verde até 50%, laranja até 80%, vermelho depois disso |
 | **Login oficial** | Cada conta entra pelo login do próprio Claude Code, Codex ou Antigravity CLI, sem senha passando pelo Quomi |
-| **Gerenciador de contas** | Conecta, reconecta, desconecta e exclui contas numa página local |
+| **Gerenciador de contas** | Conecta, reconecta, renomeia, desconecta e exclui contas numa página local |
+| **Temas** | Quomi, Dracula, Nord e One Dark no escuro; Solarized Light, GitHub Light e Catppuccin Latte no claro |
 | **Atualização no seu ritmo** | Agora, a cada 5, 10, 15 ou 30 min, a cada 1 h ou no intervalo que você escolher (mínimo de 5 min, para não ser bloqueado) |
 | **Discreto** | Semitransparente, arrastável, do tamanho que você quiser, e some com um duplo clique |
 | **Instalação expressa** | Um instalador, um duplo clique, nada para configurar |

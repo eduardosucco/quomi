@@ -36,11 +36,43 @@ function Get-AccountNames($prefix, $markers) {
         Where-Object { $_ -cmatch '^[a-z0-9-]{1,20}$' }
 }
 
+$Themes = [ordered]@{
+    'Quomi'            = @{ Bg = '#0D0F12'; Card = '#17161B'; Line = '#2A2730'; Text = '#FFFFFF'; Muted = '#8F8996'; Brand = '#FF6A00'; Low = '#D9F08C'; Mid = '#FF7A59'; High = '#E5484D'; Green = '#3DD68C'; Yellow = '#FFC53D'; Red = '#FF6369' }
+    'Dracula'          = @{ Bg = '#282A36'; Card = '#343746'; Line = '#44475A'; Text = '#F8F8F2'; Muted = '#6272A4'; Brand = '#BD93F9'; Low = '#50FA7B'; Mid = '#FFB86C'; High = '#FF5555'; Green = '#50FA7B'; Yellow = '#F1FA8C'; Red = '#FF5555' }
+    'Nord'             = @{ Bg = '#2E3440'; Card = '#3B4252'; Line = '#434C5E'; Text = '#ECEFF4'; Muted = '#7B88A1'; Brand = '#88C0D0'; Low = '#A3BE8C'; Mid = '#D08770'; High = '#BF616A'; Green = '#A3BE8C'; Yellow = '#EBCB8B'; Red = '#BF616A' }
+    'One Dark'         = @{ Bg = '#282C34'; Card = '#2C313A'; Line = '#3E4451'; Text = '#ABB2BF'; Muted = '#5C6370'; Brand = '#61AFEF'; Low = '#98C379'; Mid = '#D19A66'; High = '#E06C75'; Green = '#98C379'; Yellow = '#E5C07B'; Red = '#E06C75' }
+    'Solarized Light'  = @{ Bg = '#FDF6E3'; Card = '#EEE8D5'; Line = '#DDD6C1'; Text = '#073642'; Muted = '#839496'; Brand = '#268BD2'; Low = '#859900'; Mid = '#CB4B16'; High = '#DC322F'; Green = '#859900'; Yellow = '#B58900'; Red = '#DC322F' }
+    'GitHub Light'     = @{ Bg = '#FFFFFF'; Card = '#F6F8FA'; Line = '#D0D7DE'; Text = '#1F2328'; Muted = '#656D76'; Brand = '#0969DA'; Low = '#1A7F37'; Mid = '#BC4C00'; High = '#CF222E'; Green = '#1A7F37'; Yellow = '#9A6700'; Red = '#CF222E' }
+    'Catppuccin Latte' = @{ Bg = '#EFF1F5'; Card = '#E6E9EF'; Line = '#CCD0DA'; Text = '#4C4F69'; Muted = '#8C8FA1'; Brand = '#8839EF'; Low = '#40A02B'; Mid = '#FE640B'; High = '#D20F39'; Green = '#40A02B'; Yellow = '#DF8E1D'; Red = '#D20F39' }
+}
+
+function Get-ThemeName {
+    $path = "$AppDir\theme.txt"
+    $name = if (Test-Path $path) { (Get-Content $path -Raw).Trim() }
+    if ($name -and $Themes.Contains($name)) { $name } else { 'Quomi' }
+}
+
+function Get-Theme { $Themes[(Get-ThemeName)] }
+
+function Set-Theme($name) { Set-Content "$AppDir\theme.txt" $name }
+
+function Get-AccountLabels {
+    $path = "$AppDir\labels.json"
+    if (Test-Path $path) { Get-Content $path -Raw | ConvertFrom-Json -AsHashtable } else { @{} }
+}
+
+function Set-AccountLabel($provider, $name, $label) {
+    $labels = Get-AccountLabels
+    if ($label) { $labels["$provider/$name"] = $label } else { $labels.Remove("$provider/$name") }
+    $labels | ConvertTo-Json | Set-Content "$AppDir\labels.json" -Encoding utf8NoBOM
+}
+
 function New-Account($provider, $name, $dir, $connected) {
+    $custom = (Get-AccountLabels)["$provider/$name"]
     [pscustomobject]@{
         provider  = $provider
         name      = $name
-        label     = if ($name) { $name } else { 'principal' }
+        label     = if ($custom) { $custom } elseif ($name) { $name } else { 'principal' }
         dir       = $dir
         connected = [bool]$connected
     }

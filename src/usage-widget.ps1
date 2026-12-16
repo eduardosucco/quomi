@@ -1,5 +1,6 @@
 Add-Type -AssemblyName PresentationFramework, System.Windows.Forms, System.Drawing
 . "$PSScriptRoot\common.ps1"
+$theme = Get-Theme
 
 $accounts = @(
     Get-ConnectedAccounts | ForEach-Object {
@@ -22,12 +23,12 @@ $invariant = [cultureinfo]::InvariantCulture
 
 $sections = foreach ($account in $accounts) {
     $title = [Security.SecurityElement]::Escape($account.title)
-    "<StackPanel Orientation=`"Horizontal`" Margin=`"0,2,0,0`"><Viewbox x:Name=`"logo_$($account.key)`" Width=`"12`" Height=`"12`" Margin=`"0,0,6,0`" VerticalAlignment=`"Center`" Visibility=`"Collapsed`"/><TextBlock x:Name=`"name_$($account.key)`" Text=`"$title`" Foreground=`"#FF6A00`" FontWeight=`"SemiBold`"/></StackPanel>"
-    "<StackPanel x:Name=`"rows_$($account.key)`"><TextBlock Text=`"Carregando...`" Foreground=`"#8F8996`"/></StackPanel>"
-    "<TextBlock x:Name=`"status_$($account.key)`" Foreground=`"#E5A0A0`" MaxWidth=`"168`" TextWrapping=`"Wrap`" Visibility=`"Collapsed`"/>"
+    "<StackPanel Orientation=`"Horizontal`" Margin=`"0,2,0,0`"><Viewbox x:Name=`"logo_$($account.key)`" Width=`"12`" Height=`"12`" Margin=`"0,0,6,0`" VerticalAlignment=`"Center`" Visibility=`"Collapsed`"/><TextBlock x:Name=`"name_$($account.key)`" Text=`"$title`" Foreground=`"$($theme.Brand)`" FontWeight=`"SemiBold`"/></StackPanel>"
+    "<StackPanel x:Name=`"rows_$($account.key)`"><TextBlock Text=`"Carregando...`" Foreground=`"$($theme.Muted)`"/></StackPanel>"
+    "<TextBlock x:Name=`"status_$($account.key)`" Foreground=`"$($theme.High)`" MaxWidth=`"168`" TextWrapping=`"Wrap`" Visibility=`"Collapsed`"/>"
 }
 if (-not $accounts) {
-    $sections = '<TextBlock Text="Nenhuma conta: botão direito &gt; Gerenciar contas" Foreground="White"/>'
+    $sections = "<TextBlock Text=`"Nenhuma conta: botão direito &gt; Gerenciar contas`" Foreground=`"$($theme.Text)`"/>"
 }
 
 [xml]$xaml = @"
@@ -35,7 +36,7 @@ if (-not $accounts) {
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Quomi" SizeToContent="WidthAndHeight" WindowStyle="None" FontSize="11"
         AllowsTransparency="True" Background="Transparent" Topmost="True" ShowInTaskbar="False" Opacity="0.75">
-  <Border Background="#E60D0F12" CornerRadius="8" Padding="10,6">
+  <Border Background="#E6$($theme.Bg.Substring(1))" CornerRadius="8" Padding="10,6">
     <StackPanel>
       $($sections -join "`n")
     </StackPanel>
@@ -50,7 +51,7 @@ function Set-Logo($account) {
     $svg = Get-ProviderLogo $account.provider
     if ($svg -notmatch ' d="([^"]+)"') { return }
     $data = $Matches[1]
-    $fill = if ($svg -match 'fill="(#[0-9A-Fa-f]{6})"') { $Matches[1] } else { '#FFFFFF' }
+    $fill = if ($svg -match 'fill="(#[0-9A-Fa-f]{6})"') { $Matches[1] } else { $theme.Text }
     try { $geometry = [Windows.Media.Geometry]::Parse($data) } catch { return }
     $logo = Get-Control "logo_$($account.key)"
     $logo.Child = [Windows.Shapes.Path]@{ Data = $geometry; Fill = [Windows.Media.BrushConverter]::new().ConvertFromString($fill) }
@@ -105,12 +106,12 @@ function New-Row($limit) {
     <ColumnDefinition Width="Auto" MinWidth="22"/><ColumnDefinition Width="70"/>
     <ColumnDefinition Width="36"/><ColumnDefinition Width="42"/>
   </Grid.ColumnDefinitions>
-  <TextBlock x:Name="label" Foreground="#8F8996" MaxWidth="80" TextTrimming="CharacterEllipsis" Margin="0,0,4,0"/>
-  <Border Grid.Column="1" Width="64" Height="6" CornerRadius="3" Background="#2A2730" HorizontalAlignment="Left" VerticalAlignment="Center">
+  <TextBlock x:Name="label" Foreground="$($theme.Muted)" MaxWidth="80" TextTrimming="CharacterEllipsis" Margin="0,0,4,0"/>
+  <Border Grid.Column="1" Width="64" Height="6" CornerRadius="3" Background="$($theme.Line)" HorizontalAlignment="Left" VerticalAlignment="Center">
     <Border x:Name="bar" CornerRadius="3" HorizontalAlignment="Left"/>
   </Border>
-  <TextBlock x:Name="percent" Grid.Column="2" Foreground="White" TextAlignment="Right"/>
-  <TextBlock x:Name="reset" Grid.Column="3" Foreground="#8F8996" TextAlignment="Right"/>
+  <TextBlock x:Name="percent" Grid.Column="2" Foreground="$($theme.Text)" TextAlignment="Right"/>
+  <TextBlock x:Name="reset" Grid.Column="3" Foreground="$($theme.Muted)" TextAlignment="Right"/>
 </Grid>
 "@
     $grid = [Windows.Markup.XamlReader]::Load([System.Xml.XmlNodeReader]::new($row))
@@ -119,7 +120,7 @@ function New-Row($limit) {
     $grid.FindName('percent').Text = "$percent%"
     $bar = $grid.FindName('bar')
     $bar.Width = 0.64 * [Math]::Min([Math]::Max($percent, 0), 100)
-    $color = if ($percent -ge 80) { '#E5484D' } elseif ($percent -ge 50) { '#FF7A59' } else { '#D9F08C' }
+    $color = if ($percent -ge 80) { $theme.High } elseif ($percent -ge 50) { $theme.Mid } else { $theme.Low }
     $bar.Background = [Windows.Media.BrushConverter]::new().ConvertFromString($color)
     $grid
 }
@@ -184,6 +185,15 @@ foreach ($size in $sizes.GetEnumerator()) {
     $item.Add_Click({ param($clicked) Set-Scale $clicked.Tag })
 }
 [void]$menu.Items.Add($sizeMenu)
+
+$themeMenu = [System.Windows.Forms.ToolStripMenuItem]::new('Tema')
+foreach ($name in $Themes.Keys) {
+    if ($name -eq 'Solarized Light') { [void]$themeMenu.DropDownItems.Add('-') }
+    $item = $themeMenu.DropDownItems.Add($name)
+    $item.Checked = $name -eq (Get-ThemeName)
+    $item.Add_Click({ param($clicked) Set-Theme $clicked.Text; Request-WidgetReload })
+}
+[void]$menu.Items.Add($themeMenu)
 
 $pin = [System.Windows.Forms.ToolStripMenuItem]::new('Sempre visível')
 $pin.CheckOnClick = $true
