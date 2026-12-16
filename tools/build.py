@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-IGNORED = {"size.txt", "interval.txt", "options", "gemini-account", "reload", "theme.txt", "labels.json"}
+IGNORED = {"size.txt", "interval.txt", "options", "gemini-account", "reload", "theme.txt", "labels.json", "transparency.txt", "appearance"}
 
 
 def payload():

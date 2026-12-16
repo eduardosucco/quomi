@@ -8,7 +8,7 @@ try { $listener.Start() } catch { Start-Process $url; return }
 Start-Process $url
 
 function Get-AccountList($id) {
-    if (-not ((Test-ProviderEnabled $id) -and (Test-Provider $id))) { return }
+    if (-not (Test-Provider $id)) { return }
     & "Get-$($id)Accounts" | ForEach-Object {
         $details = if ($_.connected) { & "Get-$($id)Details" $_ } else { '' }
         [pscustomobject]@{ name = $_.name; label = $_.label; connected = $_.connected; details = $details }
@@ -24,7 +24,7 @@ function Get-ProviderList {
             install  = $Providers[$id].Install
             logo     = Get-ProviderLogo $id
             ready    = Test-Provider $id
-            enabled  = Test-ProviderEnabled $id
+            warning  = $Providers[$id].Warning
             multi    = $Providers[$id].MultiAccount
             accounts = @(Get-AccountList $id)
         }
@@ -79,7 +79,12 @@ while ($running) {
             '/api/logout' { & "Disconnect-$($provider)Account" $name; Request-WidgetReload }
             '/api/delete' { & "Remove-$($provider)Account" $name; Set-AccountLabel $provider $name '' }
             '/api/rename' { Set-AccountLabel $provider $name $label; Request-WidgetReload }
-            '/api/enable' { if ($Providers[$provider].OptIn) { Set-Option $provider $true; Request-WidgetReload } }
+            '/api/appearance' {
+                $appearance = @{ theme = Get-ThemeName; transparency = Get-Transparency; levels = $TransparencyLevels; themes = $Themes }
+                $body, $type = (ConvertTo-Json $appearance -Depth 4), 'application/json'
+            }
+            '/api/theme' { Set-Theme $label; Request-AppearanceUpdate }
+            '/api/transparency' { Set-Transparency $label; Request-AppearanceUpdate }
             '/api/quit' { $running = $false }
         }
     } catch {

@@ -1,6 +1,7 @@
 Add-Type -AssemblyName PresentationFramework, System.Windows.Forms, System.Drawing
 . "$PSScriptRoot\common.ps1"
 $theme = Get-Theme
+$transparency = Get-Transparency
 
 $accounts = @(
     Get-ConnectedAccounts | ForEach-Object {
@@ -23,20 +24,20 @@ $invariant = [cultureinfo]::InvariantCulture
 
 $sections = foreach ($account in $accounts) {
     $title = [Security.SecurityElement]::Escape($account.title)
-    "<StackPanel Orientation=`"Horizontal`" Margin=`"0,2,0,0`"><Viewbox x:Name=`"logo_$($account.key)`" Width=`"12`" Height=`"12`" Margin=`"0,0,6,0`" VerticalAlignment=`"Center`" Visibility=`"Collapsed`"/><TextBlock x:Name=`"name_$($account.key)`" Text=`"$title`" Foreground=`"$($theme.Brand)`" FontWeight=`"SemiBold`"/></StackPanel>"
-    "<StackPanel x:Name=`"rows_$($account.key)`"><TextBlock Text=`"Carregando...`" Foreground=`"$($theme.Muted)`"/></StackPanel>"
-    "<TextBlock x:Name=`"status_$($account.key)`" Foreground=`"$($theme.High)`" MaxWidth=`"168`" TextWrapping=`"Wrap`" Visibility=`"Collapsed`"/>"
+    "<StackPanel Orientation=`"Horizontal`" Margin=`"0,2,0,0`"><Viewbox x:Name=`"logo_$($account.key)`" Width=`"12`" Height=`"12`" Margin=`"0,0,6,0`" VerticalAlignment=`"Center`" Visibility=`"Collapsed`"/><TextBlock x:Name=`"name_$($account.key)`" Text=`"$title`" FontWeight=`"SemiBold`"/></StackPanel>"
+    "<StackPanel x:Name=`"rows_$($account.key)`"><TextBlock Text=`"Carregando...`"/></StackPanel>"
+    "<TextBlock x:Name=`"status_$($account.key)`" MaxWidth=`"168`" TextWrapping=`"Wrap`" Visibility=`"Collapsed`"/>"
 }
 if (-not $accounts) {
-    $sections = "<TextBlock Text=`"Nenhuma conta: botão direito &gt; Gerenciar contas`" Foreground=`"$($theme.Text)`"/>"
+    $sections = '<TextBlock x:Name="empty" Text="Nenhuma conta: botão direito &gt; Gerenciar contas"/>'
 }
 
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Quomi" SizeToContent="WidthAndHeight" WindowStyle="None" FontSize="11"
-        AllowsTransparency="True" Background="Transparent" Topmost="True" ShowInTaskbar="False" Opacity="0.75">
-  <Border Background="#E6$($theme.Bg.Substring(1))" CornerRadius="8" Padding="10,6">
+        AllowsTransparency="True" Background="Transparent" Topmost="True" ShowInTaskbar="False">
+  <Border x:Name="frame" BorderThickness="1" CornerRadius="8" Padding="10,6">
     <StackPanel>
       $($sections -join "`n")
     </StackPanel>
@@ -47,6 +48,37 @@ if (-not $accounts) {
 $window = [Windows.Markup.XamlReader]::Load([System.Xml.XmlNodeReader]::new($xaml))
 function Get-Control($name) { $window.FindName($name) }
 
+function New-Brush($hex, $transparency = 0) {
+    $color = [Windows.Media.ColorConverter]::ConvertFromString($hex)
+    $alpha = [byte][Math]::Round(255 * (1 - $transparency / 100))
+    [Windows.Media.SolidColorBrush]::new([Windows.Media.Color]::FromArgb($alpha, $color.R, $color.G, $color.B))
+}
+
+function Set-Background($solid) {
+    $level = if ($solid) { 0 } else { $transparency }
+    $frame = Get-Control 'frame'
+    $frame.Background = New-Brush $theme.Bg $level
+    $frame.BorderBrush = New-Brush $theme.Line $level
+}
+
+function Update-Appearance {
+    $script:theme = Get-Theme
+    $script:transparency = Get-Transparency
+    Set-Background $window.IsMouseOver
+    $empty = Get-Control 'empty'
+    if ($empty) { $empty.Foreground = New-Brush $theme.Text }
+    foreach ($account in $accounts) {
+        (Get-Control "name_$($account.key)").Foreground = New-Brush $theme.Brand
+        (Get-Control "status_$($account.key)").Foreground = New-Brush $theme.High
+        Set-Logo $account
+        $state = $states[$account.key]
+        if ($state.Limits) { Update-Rows $account $state.Limits; continue }
+        foreach ($child in (Get-Control "rows_$($account.key)").Children) { $child.Foreground = New-Brush $theme.Muted }
+    }
+    foreach ($item in $themeMenu.DropDownItems) { if ($item.Tag) { $item.Checked = $item.Tag -eq (Get-ThemeName) } }
+    foreach ($item in $transparencyMenu.DropDownItems) { $item.Checked = $item.Tag -eq $transparency }
+}
+
 function Set-Logo($account) {
     $svg = Get-ProviderLogo $account.provider
     if ($svg -notmatch ' d="([^"]+)"') { return }
@@ -54,14 +86,13 @@ function Set-Logo($account) {
     $fill = if ($svg -match 'fill="(#[0-9A-Fa-f]{6})"') { $Matches[1] } else { $theme.Text }
     try { $geometry = [Windows.Media.Geometry]::Parse($data) } catch { return }
     $logo = Get-Control "logo_$($account.key)"
-    $logo.Child = [Windows.Shapes.Path]@{ Data = $geometry; Fill = [Windows.Media.BrushConverter]::new().ConvertFromString($fill) }
+    $logo.Child = [Windows.Shapes.Path]@{ Data = $geometry; Fill = New-Brush $fill }
     $logo.Visibility = 'Visible'
 }
 
 $states = @{}
 foreach ($account in $accounts) {
-    $states[$account.key] = @{ Job = $null; NextPoll = [datetime]::MinValue; Wait = $pollSeconds; Resets = @() }
-    Set-Logo $account
+    $states[$account.key] = @{ Job = $null; NextPoll = [datetime]::MinValue; Wait = $pollSeconds; Resets = @(); Limits = $null }
 }
 
 function Set-Status($account, $text) {
@@ -107,7 +138,7 @@ function New-Row($limit) {
     <ColumnDefinition Width="36"/><ColumnDefinition Width="42"/>
   </Grid.ColumnDefinitions>
   <TextBlock x:Name="label" Foreground="$($theme.Muted)" MaxWidth="80" TextTrimming="CharacterEllipsis" Margin="0,0,4,0"/>
-  <Border Grid.Column="1" Width="64" Height="6" CornerRadius="3" Background="$($theme.Line)" HorizontalAlignment="Left" VerticalAlignment="Center">
+  <Border Grid.Column="1" Width="64" Height="6" CornerRadius="3" Background="$($theme.Track)" HorizontalAlignment="Left" VerticalAlignment="Center">
     <Border x:Name="bar" CornerRadius="3" HorizontalAlignment="Left"/>
   </Border>
   <TextBlock x:Name="percent" Grid.Column="2" Foreground="$($theme.Text)" TextAlignment="Right"/>
@@ -121,13 +152,14 @@ function New-Row($limit) {
     $bar = $grid.FindName('bar')
     $bar.Width = 0.64 * [Math]::Min([Math]::Max($percent, 0), 100)
     $color = if ($percent -ge 80) { $theme.High } elseif ($percent -ge 50) { $theme.Mid } else { $theme.Low }
-    $bar.Background = [Windows.Media.BrushConverter]::new().ConvertFromString($color)
+    $bar.Background = New-Brush $color
     $grid
 }
 
 function Update-Rows($account, $limits) {
     $panel = Get-Control "rows_$($account.key)"
     $panel.Children.Clear()
+    $states[$account.key].Limits = $limits
     $states[$account.key].Resets = @(
         foreach ($limit in $limits) {
             $row = New-Row $limit
@@ -190,10 +222,20 @@ $themeMenu = [System.Windows.Forms.ToolStripMenuItem]::new('Tema')
 foreach ($name in $Themes.Keys) {
     if ($name -eq 'Solarized Light') { [void]$themeMenu.DropDownItems.Add('-') }
     $item = $themeMenu.DropDownItems.Add($name)
-    $item.Checked = $name -eq (Get-ThemeName)
-    $item.Add_Click({ param($clicked) Set-Theme $clicked.Text; Request-WidgetReload })
+    $item.Tag = $name
+    $item.Add_Click({ param($clicked) Set-Theme $clicked.Tag; Update-Appearance })
 }
+[void]$themeMenu.DropDownItems.Add('-')
+$themeMenu.DropDownItems.Add('Ver prévias...').Add_Click({ Start-AccountManager })
 [void]$menu.Items.Add($themeMenu)
+
+$transparencyMenu = [System.Windows.Forms.ToolStripMenuItem]::new('Transparência')
+foreach ($level in $TransparencyLevels) {
+    $item = $transparencyMenu.DropDownItems.Add("$level%")
+    $item.Tag = $level
+    $item.Add_Click({ param($clicked) Set-Transparency $clicked.Tag; Update-Appearance })
+}
+[void]$menu.Items.Add($transparencyMenu)
 
 $pin = [System.Windows.Forms.ToolStripMenuItem]::new('Sempre visível')
 $pin.CheckOnClick = $true
@@ -208,29 +250,7 @@ $startup.Add_CheckedChanged({ Set-Startup $startup.Checked })
 $settings = [System.Windows.Forms.ToolStripMenuItem]::new('Configurações')
 [void]$settings.DropDownItems.Add($pin)
 [void]$settings.DropDownItems.Add($startup)
-[void]$settings.DropDownItems.Add('-')
 
-function Add-RiskOption($text, $option, $warning, $after) {
-    $item = [System.Windows.Forms.ToolStripMenuItem]::new($text)
-    $item.Checked = Test-Option $option
-    $item.Tag = @{ Option = $option; Warning = $warning; After = $after }
-    $item.Add_Click({
-        param($clicked)
-        $config = $clicked.Tag
-        $enable = -not $clicked.Checked
-        if ($enable -and [System.Windows.Forms.MessageBox]::Show($config.Warning, 'Quomi', 'YesNo', 'Warning') -ne 'Yes') { return }
-        Set-Option $config.Option $enable
-        $clicked.Checked = $enable
-        & $config.After
-    })
-    [void]$settings.DropDownItems.Add($item)
-}
-
-Add-RiskOption 'Gemini (experimental)' 'gemini' @'
-O Quomi vai consultar a cota pelo Antigravity CLI. O Google diz que usar o Antigravity dentro de apps de terceiros não é suportado nos planos pessoais.
-
-Ativar mesmo assim?
-'@ { Request-WidgetReload }
 [void]$menu.Items.Add($settings)
 
 function Update-IntervalMenu {
@@ -301,8 +321,8 @@ $window.Add_MouseLeftButtonDown({
     if ($click.ClickCount -eq 2) { $window.Hide() } else { $window.DragMove() }
 })
 $window.Add_MouseRightButtonUp({ $menu.Show([System.Windows.Forms.Cursor]::Position) })
-$window.Add_MouseEnter({ $window.Opacity = 1 })
-$window.Add_MouseLeave({ $window.Opacity = 0.75 })
+$window.Add_MouseEnter({ Set-Background $true })
+$window.Add_MouseLeave({ Set-Background $false })
 $window.Add_PreviewMouseWheel({
     param($source, $wheel)
     if ([System.Windows.Forms.Control]::ModifierKeys -band [System.Windows.Forms.Keys]::Control) {
@@ -321,8 +341,13 @@ $window.Add_Closed({ [Windows.Threading.Dispatcher]::CurrentDispatcher.InvokeShu
 $timer = [Windows.Threading.DispatcherTimer]::new()
 $timer.Interval = [TimeSpan]::FromSeconds(1)
 $reloadFile = "$PSScriptRoot\reload"
-Remove-Item $reloadFile -ErrorAction SilentlyContinue
+$appearanceFile = "$PSScriptRoot\appearance"
+Remove-Item $reloadFile, $appearanceFile -ErrorAction SilentlyContinue
 $timer.Add_Tick({
+    if (Test-Path $appearanceFile) {
+        Remove-Item $appearanceFile -ErrorAction SilentlyContinue
+        Update-Appearance
+    }
     if (Test-Path $reloadFile) {
         Remove-Item $reloadFile -ErrorAction SilentlyContinue
         $script:reload = $true
@@ -340,6 +365,7 @@ $timer.Add_Tick({
     }
 })
 
+Update-Appearance
 $saved = if (Test-Path $sizeFile) { [double]::Parse((Get-Content $sizeFile), $invariant) } else { 1.0 }
 Set-Scale $saved
 $window.Show()
