@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Kota">
+  <rect width="256" height="256" rx="56" fill="#0D0F12"/>
+  <g stroke-linecap="round" stroke-width="32">
+    <path d="M72 80H184M72 128H184M72 176H184" stroke="#2A2730"/>
+    <path d="M72 80H152" stroke="#FF6A00"/>
+    <path d="M72 128H136M72 176H96" stroke="#D9F08C"/>
+  </g>
+</svg>

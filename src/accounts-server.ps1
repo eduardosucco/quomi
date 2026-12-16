@@ -1,0 +1,69 @@
+. "$PSScriptRoot\common.ps1"
+
+$url = 'http://localhost:8765/'
+$token = [guid]::NewGuid().ToString('N')
+$listener = [System.Net.HttpListener]::new()
+$listener.Prefixes.Add($url)
+try { $listener.Start() } catch { Start-Process $url; return }
+Start-Process $url
+
+function Get-ProviderList {
+    foreach ($id in $Providers.Keys) {
+        $accounts = if ($Providers[$id].Ready) {
+            @(& "Get-$($id)Accounts" | ForEach-Object {
+                $details = if ($_.connected) { & "Get-$($id)Details" $_ } else { '' }
+                [pscustomobject]@{ name = $_.name; label = $_.label; connected = $_.connected; details = $details }
+            })
+        } else { @() }
+        [pscustomobject]@{ id = $id; label = $Providers[$id].Label; ready = $Providers[$id].Ready; accounts = $accounts }
+    }
+}
+
+function Send-Response($context, $body, $type, $code = 200) {
+    $bytes = [Text.Encoding]::UTF8.GetBytes($body)
+    $context.Response.StatusCode = $code
+    $context.Response.ContentType = "$type; charset=utf-8"
+    $context.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+    $context.Response.Close()
+}
+
+function Test-Request($request, $provider, $name) {
+    $request.HttpMethod -eq 'POST' -and
+        $request.Headers['X-Token'] -eq $token -and
+        $name -cmatch '^[a-z0-9-]{0,20}$' -and
+        (-not $provider -or $provider -in @(Get-ReadyProviders))
+}
+
+$running = $true
+while ($running) {
+    $context = $listener.GetContext()
+    $request = $context.Request
+    $path = $request.Url.AbsolutePath
+    $provider = [string]$request.QueryString['provider']
+    $name = [string]$request.QueryString['name']
+
+    if ($request.HttpMethod -eq 'GET' -and $path -eq '/') {
+        $page = (Get-Content "$PSScriptRoot\accounts.html" -Raw).Replace('__TOKEN__', $token)
+        Send-Response $context $page 'text/html'
+        continue
+    }
+    if ($request.HttpMethod -eq 'GET' -and $path -eq '/logo.svg') {
+        Send-Response $context (Get-Content "$PSScriptRoot\logo.svg" -Raw) 'image/svg+xml'
+        continue
+    }
+    if (-not (Test-Request $request $provider $name)) {
+        Send-Response $context 'Negado' 'text/plain' 403
+        continue
+    }
+    switch ($path) {
+        '/api/list' {
+            Send-Response $context (ConvertTo-Json @(Get-ProviderList) -Depth 5) 'application/json'
+            continue
+        }
+        '/api/login' { & "Connect-$($provider)Account" $name }
+        '/api/logout' { & "Disconnect-$($provider)Account" $name }
+        '/api/quit' { $running = $false }
+    }
+    Send-Response $context 'ok' 'text/plain'
+}
+$listener.Stop()

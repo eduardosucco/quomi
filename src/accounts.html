@@ -1,0 +1,81 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Kota · Contas</title>
+<link rel="icon" href="/logo.svg">
+<style>
+  :root { --brand: #FF6A00; --bg: #0D0F12; --card: #1F1D21; --line: #2A2730; --muted: #8F8996 }
+  body { background: var(--bg); color: #fff; font: 14px Segoe UI, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px }
+  header img { width: 32px }
+  header h1 { font-size: 20px; margin: 0 }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 24px 0 8px }
+  h2 em { font-style: normal; color: var(--brand); text-transform: none; letter-spacing: 0; margin-left: 6px }
+  .card { background: var(--card); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px }
+  small { color: var(--muted); display: block }
+  button { background: var(--brand); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer }
+  button.off { background: var(--line) }
+  input, select { background: var(--card); color: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px }
+  form { display: flex; gap: 8px; margin-top: 24px }
+  footer { margin-top: 24px; display: flex; gap: 8px }
+</style>
+<header><img src="/logo.svg" alt=""><h1>Kota · Contas</h1></header>
+<div id="list">Carregando...</div>
+<form id="add">
+  <select id="provider"></select>
+  <input id="name" placeholder="nome da conta (ex.: pessoal)" pattern="[a-z0-9\-]{1,20}" title="letras minúsculas, números e hífen" required>
+  <button>Adicionar</button>
+</form>
+<footer><button class="off" id="reload">Atualizar</button><button class="off" id="quit">Encerrar</button></footer>
+<small>Após conectar, cole o código na janela que abrir e clique em Atualizar. Reinicie o widget para ver a mudança.</small>
+<script>
+const token = '__TOKEN__';
+const list = document.getElementById('list');
+const providerSelect = document.getElementById('provider');
+const element = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+const post = (action, provider = '', name = '') =>
+  fetch(`/api/${action}?provider=${encodeURIComponent(provider)}&name=${encodeURIComponent(name)}`, { method: 'POST', headers: { 'X-Token': token } });
+
+async function toggle(provider, account, button) {
+  if (account.connected && !confirm(`Desconectar ${provider.label} · ${account.label}?`)) return;
+  button.disabled = true;
+  await post(account.connected ? 'logout' : 'login', provider.id, account.name);
+  if (account.connected) load();
+}
+
+function renderAccount(provider, account) {
+  const card = element('div', '');
+  card.className = 'card';
+  const info = element('div', '');
+  info.append(element('b', account.label), element('small', account.connected ? account.details : 'Desconectada'));
+  const button = element('button', account.connected ? 'Desconectar' : 'Conectar');
+  if (account.connected) button.className = 'off';
+  button.onclick = () => toggle(provider, account, button);
+  card.append(info, button);
+  return card;
+}
+
+function renderProvider(provider) {
+  const title = element('h2', provider.label);
+  if (!provider.ready) title.append(element('em', 'em breve'));
+  return [title, ...provider.accounts.map(account => renderAccount(provider, account))];
+}
+
+async function load() {
+  list.textContent = 'Carregando...';
+  const providers = await (await post('list')).json();
+  list.replaceChildren(...providers.flatMap(renderProvider));
+  providerSelect.replaceChildren(...providers.filter(p => p.ready).map(p => Object.assign(element('option', p.label), { value: p.id })));
+}
+
+document.getElementById('add').onsubmit = event => {
+  event.preventDefault();
+  post('login', providerSelect.value, document.getElementById('name').value);
+};
+document.getElementById('reload').onclick = load;
+document.getElementById('quit').onclick = async () => {
+  await post('quit');
+  document.body.textContent = 'Encerrado. Pode fechar a aba.';
+};
+load();
+</script>
