@@ -2,28 +2,18 @@ name: App multiplataforma
 
 on:
   push:
-    tags: ['app-v*']
+    tags: ['windows-v*', 'macos-v*', 'linux-v*']
 
 jobs:
   build:
     permissions:
       contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: macos-latest
-            args: --target universal-apple-darwin
-          - platform: ubuntu-22.04
-            args: ''
-          - platform: windows-latest
-            args: ''
-    runs-on: ${{ matrix.platform }}
+    runs-on: ${{ startsWith(github.ref_name, 'windows') && 'windows-latest' || startsWith(github.ref_name, 'macos') && 'macos-latest' || 'ubuntu-22.04' }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Dependências do Linux
-        if: matrix.platform == 'ubuntu-22.04'
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf
@@ -34,19 +24,26 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: 'app/src-tauri -> target'
 
       - name: Testes
-        if: matrix.platform == 'ubuntu-22.04'
         working-directory: app/src-tauri
         run: cargo test
 
       - run: npm ci
         working-directory: app
+
+      - name: Nome do release
+        id: release
+        shell: bash
+        run: |
+          os="${GITHUB_REF_NAME%%-v*}"
+          case "$os" in windows) label=Windows;; macos) label=macOS;; *) label=Linux;; esac
+          echo "name=Quomi $label ${GITHUB_REF_NAME#*-v}" >> "$GITHUB_OUTPUT"
 
       - uses: tauri-apps/tauri-action@v0
         env:
@@ -54,8 +51,8 @@ jobs:
         with:
           projectPath: app
           tagName: ${{ github.ref_name }}
-          releaseName: 'Quomi ${{ github.ref_name }} (teste multiplataforma)'
-          releaseBody: 'Versão de teste para Windows, macOS e Linux. Veja app/TESTE.md.'
-          releaseDraft: true
+          releaseName: ${{ steps.release.outputs.name }}
+          releaseBody: 'Versão de teste do app multiplataforma. Instruções em app/TESTE.md.'
+          releaseDraft: false
           prerelease: true
-          args: ${{ matrix.args }}
+          args: ${{ runner.os == 'macOS' && '--target universal-apple-darwin' || '' }}
