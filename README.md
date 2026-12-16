@@ -1,82 +1,49 @@
-<p align="center">
-  <img src="assets/logo.svg" width="88" alt="Quomi">
-</p>
+<img src="assets/logo.svg" width="64" alt="Logo do Quomi">
 
-<h1 align="center">Quomi</h1>
+# Quomi
 
-<p align="center">
-  <b>Sua cota de IA, sempre à vista.</b><br>
-  Widget para Windows que mostra o uso de cada conta e quando ele renova.
-</p>
-
-<p align="center">
-  <a href="https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.cmd"><b>⬇ Baixar Quomi.cmd</b></a>
-</p>
+Um widget para Windows que mostra quanto você já usou da cota do Claude Code, em todas as suas contas, e quando cada uma renova. Ele fica num canto da tela.
 
 ## Instalar
 
-1. Baixe o `Quomi.cmd`.
-2. Dê duplo clique.
+Baixe o [Quomi.cmd](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.cmd) e dê duplo clique.
 
-Requer Windows 10 ou 11 e o [Claude Code](https://code.claude.com). O PowerShell 7 é instalado se faltar, com sua confirmação.
+Você precisa de Windows 10 ou 11 e do [Claude Code](https://code.claude.com). Se faltar o PowerShell 7, o instalador pergunta se pode instalar. Ele também pergunta se o Quomi deve abrir junto com o Windows.
 
-Se o Windows bloquear o arquivo: **Mais informações → Executar assim mesmo**.
+O arquivo não é assinado, então o Windows pode bloquear na primeira vez. Nesse caso, clique em "Mais informações" e depois em "Executar assim mesmo".
 
 ## Conectar uma conta
 
-1. Botão direito no widget → **Gerenciar contas**.
-2. Informe um nome e clique em **Adicionar**.
-3. Entre na janela anônima que abrir.
-4. Cole o código no terminal.
-5. Reinicie o widget.
+Clique com o botão direito no widget e abra "Gerenciar contas". Dê um nome à conta, clique em "Adicionar" e entre pela janela anônima que abrir. Cole o código no terminal e reinicie o widget.
 
-Para remover: **Desconectar** → **Excluir**. A conta principal não pode ser excluída.
+Para tirar uma conta, desconecte e depois exclua. A pasta dela vai para a Lixeira. A conta principal não pode ser excluída.
 
 ## Usar
 
-| Ação | Como |
-|---|---|
-| Mover | Arrastar |
-| Ocultar ou mostrar | Duplo clique, ou clique no ícone da bandeja |
-| Redimensionar | `Ctrl` + rolagem, ou botão direito → **Tamanho** |
-| Sempre visível | Botão direito → **Configurações** |
-| Iniciar com o Windows | Botão direito → **Configurações** |
-| Atualizar | Botão direito → **Atualizar agora** |
-| Desinstalar | Botão direito → **Desinstalar** |
+Arraste para mover. Um duplo clique esconde o widget, e o ícone perto do relógio traz de volta. Ctrl com a rolagem do mouse muda o tamanho.
 
-**Barras:** verde até 49%, laranja de 50% a 79%, vermelho a partir de 80%.
+O botão direito abre o restante: tamanho, atualização, gerenciamento de contas, desinstalação e, em "Configurações", sempre visível e início com o Windows.
 
-## Compatibilidade
-
-| Provedor | Status |
-|---|---|
-| Claude (5h e semana) | Disponível |
-| ChatGPT | Em breve |
-| Gemini | Em breve |
+Cada conta tem duas barras, a de 5 horas e a de 7 dias. Elas ficam laranja a partir de 50% e vermelhas a partir de 80%.
 
 ## Privacidade
 
-- Sem servidor próprio, cadastro ou telemetria.
-- O login é feito pela ferramenta oficial do provedor.
-- O Quomi lê a sessão local e a envia somente ao próprio provedor.
-- A página de contas funciona apenas no seu computador.
+O Quomi não tem servidor, cadastro nem telemetria. O login é feito pelo próprio Claude Code. Para consultar o uso, o Quomi lê a sessão salva no seu computador e a envia somente para a Anthropic.
 
-A consulta de uso utiliza uma interface não documentada do provedor e pode parar de funcionar sem aviso.
+Essa consulta usa uma interface que a Anthropic não documenta. Ela pode parar de funcionar sem aviso.
+
+ChatGPT e Gemini ainda não são suportados.
 
 ## Desenvolvimento
 
-```
-src/        widget, página de contas e provedores
-assets/     logo e ícone
-tools/      geração do ícone e do instalador
-```
+`src` tem o widget, a página de contas e os provedores. `assets` tem a logo. `tools` gera o ícone e o instalador:
 
 ```bash
-python3 tools/build.py    # gera release/Quomi.cmd
+python3 tools/build.py
 ```
 
-Novo provedor: criar `src/providers/<id>.ps1` seguindo `claude.ps1` e marcar `Ready` em `src/common.ps1`.
+Para um novo provedor, crie `src/providers/<id>.ps1` seguindo o `claude.ps1` e marque `Ready` em `src/common.ps1`.
 
 ---
 
-<sub>Projeto independente, sem vínculo com Anthropic, OpenAI ou Google.</sub>
+Projeto independente, sem vínculo com Anthropic, OpenAI ou Google.
