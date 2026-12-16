@@ -10,3 +10,6 @@ src/transparency.txt
 src/topmost.txt
 src/settings-changed
 src/refresh
+app/node_modules/
+app/src-tauri/target/
+app/src-tauri/gen/

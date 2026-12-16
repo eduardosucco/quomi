@@ -1,0 +1,165 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Quomi</title>
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; user-select: none; -webkit-user-select: none; cursor: default }
+  body { font: 11px/1.35 "Segoe UI", system-ui, -apple-system, "Ubuntu", sans-serif }
+  #frame { display: inline-block; transform-origin: 0 0; border: 1px solid; border-radius: 8px; padding: 6px 10px; min-width: 150px }
+  .title { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-weight: 600; white-space: nowrap }
+  .title svg { width: 12px; height: 12px; flex: none }
+  .row { display: grid; grid-template-columns: minmax(22px, auto) 70px 36px 42px; align-items: center }
+  .row .label { max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 4px }
+  .track { width: 64px; height: 6px; border-radius: 3px; overflow: hidden }
+  .track i { display: block; height: 100%; border-radius: 3px }
+  .num { text-align: right }
+  .status { max-width: 168px; white-space: normal }
+</style>
+<div id="frame"></div>
+<script src="themes.js"></script>
+<script>
+const frame = document.getElementById('frame');
+let settings = { theme: 'Quomi', transparency: 25, scale: 1, interval: 5 };
+let accounts = [];
+const states = {};
+let hovering = false;
+
+const keyOf = account => `${account.provider}/${account.name}`;
+const theme = () => THEMES[settings.theme] || THEMES.Quomi;
+const element = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
+
+function countdown(at) {
+  if (at == null) return '—';
+  const left = (typeof at === 'number' ? at : Date.parse(at)) - Date.now();
+  if (Number.isNaN(left)) return '—';
+  if (left <= 0) return '...';
+  const minutes = Math.floor(left / 60000);
+  const days = Math.floor(minutes / 1440), hours = Math.floor(minutes / 60) % 24;
+  return days >= 1 ? `${days}d${hours}h` : `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, '0')}`;
+}
+
+function expired(at) {
+  if (at == null) return false;
+  const time = typeof at === 'number' ? at : Date.parse(at);
+  return time <= Date.now();
+}
+
+function row(limit) {
+  const t = theme();
+  const percent = expired(limit.resets_at) ? 0 : Math.round(limit.percent);
+  const line = element('div', 'row');
+  const label = element('span', 'label', limit.label);
+  label.style.color = t.Muted;
+  const track = element('span', 'track');
+  track.style.background = t.Track;
+  const bar = element('i');
+  bar.style.width = `${Math.min(Math.max(percent, 0), 100)}%`;
+  bar.style.background = percent >= 80 ? t.High : percent >= 50 ? t.Mid : t.Low;
+  track.append(bar);
+  const value = element('span', 'num', `${percent}%`);
+  value.style.color = t.Text;
+  const reset = element('span', 'num', countdown(limit.resets_at));
+  reset.style.color = t.Muted;
+  line.append(label, track, value, reset);
+  return line;
+}
+
+function render() {
+  const t = theme();
+  const level = hovering ? 0 : settings.transparency;
+  frame.style.background = alpha(t.Bg, level);
+  frame.style.borderColor = alpha(t.Line, level);
+  frame.style.color = t.Text;
+  frame.style.transform = `scale(${settings.scale})`;
+  if (!accounts.length) {
+    const empty = element('div', '', 'Nenhuma conta: botão direito > Configurações');
+    frame.replaceChildren(empty);
+    return fit();
+  }
+  frame.replaceChildren(...accounts.flatMap(account => {
+    const state = states[keyOf(account)];
+    const title = element('div', 'title');
+    title.innerHTML = account.logo;
+    const svg = title.querySelector('svg');
+    if (svg) svg.style.color = t.Text;
+    const name = element('span', '', account.title);
+    name.style.color = t.Brand;
+    title.append(name);
+    if (state.updated) title.title = `Atualizado às ${state.updated}`;
+    const parts = [title];
+    if (state.limits) parts.push(...state.limits.map(row));
+    else if (!state.error) { const loading = element('div', '', 'Carregando...'); loading.style.color = t.Muted; parts.push(loading); }
+    if (state.error) { const status = element('div', 'status', state.error); status.style.color = t.High; parts.push(status); }
+    return parts;
+  }));
+  fit();
+}
+
+let lastSize = '';
+function fit() {
+  const width = Math.ceil(frame.offsetWidth * settings.scale) + 1;
+  const height = Math.ceil(frame.offsetHeight * settings.scale) + 1;
+  const size = `${width}x${height}`;
+  if (size === lastSize) return;
+  lastSize = size;
+  invoke('fit_widget', { width, height });
+}
+
+async function poll(account) {
+  const state = states[keyOf(account)];
+  state.busy = true;
+  try {
+    state.limits = await invoke('fetch_usage', { provider: account.provider, name: account.name });
+    state.error = '';
+    state.wait = settings.interval * 60;
+    state.updated = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  } catch (error) {
+    state.error = String(error);
+    state.wait = Math.min(state.wait * 2, Math.max(900, settings.interval * 60));
+  } finally {
+    state.busy = false;
+    state.next = Date.now() + state.wait * 1000;
+    render();
+  }
+}
+
+function tick() {
+  for (const account of accounts) {
+    const state = states[keyOf(account)];
+    if (state && !state.busy && Date.now() >= state.next) poll(account);
+  }
+  render();
+}
+
+async function load() {
+  const data = await invoke('widget_data');
+  const previous = settings.interval;
+  settings = data.settings;
+  accounts = data.accounts;
+  for (const account of accounts) {
+    const key = keyOf(account);
+    states[key] ??= { next: 0, wait: settings.interval * 60, busy: false, limits: null, error: '' };
+    if (previous !== settings.interval) { states[key].wait = settings.interval * 60; states[key].next = Date.now() + states[key].wait * 1000; }
+  }
+  render();
+}
+
+const current = window.__TAURI__.window.getCurrentWindow();
+frame.addEventListener('mousedown', event => {
+  if (event.button !== 0) return;
+  if (event.detail === 2) invoke('hide_widget');
+  else current.startDragging();
+});
+document.addEventListener('contextmenu', event => { event.preventDefault(); invoke('show_menu'); });
+frame.addEventListener('mouseenter', () => { hovering = true; render(); });
+frame.addEventListener('mouseleave', () => { hovering = false; render(); });
+document.addEventListener('wheel', async event => {
+  if (!event.ctrlKey) return;
+  event.preventDefault();
+  settings.scale = await invoke('set_scale', { value: settings.scale + (event.deltaY < 0 ? 0.1 : -0.1) });
+  render();
+}, { passive: false });
+listen('settings-changed', load);
+listen('accounts-changed', load);
+listen('refresh', () => { for (const state of Object.values(states)) state.next = 0; tick(); });
+load().then(() => setInterval(tick, 1000));
+</script>
