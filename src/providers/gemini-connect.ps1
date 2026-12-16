@@ -1,11 +1,8 @@
 . "$PSScriptRoot\..\common.ps1"
 
-Write-Host 'Quomi: entre na conta pela janela anônima e cole o código aqui.'
-$opened = $false
-agy login --no-browser | ForEach-Object {
-    $_
-    if (-not $opened -and $_ -match 'https://[^\s\x1b\x07]+') {
-        Open-PrivateWindow $Matches[0]
-        $opened = $true
-    }
-}
+Write-Host 'Quomi: o navegador vai abrir na página de login do Google.'
+Write-Host 'Escolha a conta que quer usar no Gemini e autorize.'
+Write-Host ''
+agy login
+if ($LASTEXITCODE -eq 0) { Write-Host 'Conta conectada. Esta janela fecha sozinha.' } else { Write-Host 'O login não terminou. Tente de novo pelo Gerenciar contas.' }
+Start-Sleep -Seconds 5
