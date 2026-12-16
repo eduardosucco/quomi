@@ -105,7 +105,8 @@ function renderAccount(provider, account) {
 
 function renderProvider(provider) {
   const title = element('h2', { textContent: provider.label });
-  if (!provider.ready) title.append(element('em', { textContent: `instale o comando ${provider.command}` }));
+  if (!provider.enabled) title.append(element('em', { textContent: 'experimental: ative em Configurações no widget' }));
+  else if (!provider.ready) title.append(element('em', { textContent: `instale o comando ${provider.command}` }));
   return [title, ...provider.accounts.map(account => renderAccount(provider, account))];
 }
 
@@ -114,7 +115,7 @@ async function load() {
   if (!response.ok) { list.textContent = 'Não foi possível ler as contas. Encerre e abra de novo.'; return; }
   const providers = await response.json();
   list.replaceChildren(...providers.flatMap(renderProvider));
-  providerSelect.replaceChildren(...providers.filter(p => p.ready && p.multi).map(p => element('option', { textContent: p.label, value: p.id })));
+  providerSelect.replaceChildren(...providers.filter(p => p.ready && p.enabled && p.multi).map(p => element('option', { textContent: p.label, value: p.id })));
 }
 
 document.querySelectorAll('[data-icon]').forEach(button => addIcon(button, button.dataset.icon));

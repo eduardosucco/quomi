@@ -1,7 +1,7 @@
 $Providers = [ordered]@{
     claude = @{ Label = 'Claude'; Command = 'claude'; MultiAccount = $true }
     codex  = @{ Label = 'ChatGPT'; Command = 'codex'; MultiAccount = $true }
-    gemini = @{ Label = 'Gemini'; Command = 'agy'; MultiAccount = $false }
+    gemini = @{ Label = 'Gemini'; Command = 'agy'; MultiAccount = $false; OptIn = $true }
 }
 foreach ($providerId in @($Providers.Keys)) { . "$PSScriptRoot\providers\$providerId.ps1" }
 $AppDir = $PSScriptRoot
@@ -12,9 +12,19 @@ function Get-CliPath($command) {
 
 function Test-Provider($id) { [bool](Get-CliPath $Providers[$id].Command) }
 
+function Test-Option($name) { Test-Path "$AppDir\options\$name" }
+
+function Set-Option($name, $enabled) {
+    $path = "$AppDir\options\$name"
+    if ($enabled) { New-Item -ItemType File -Force $path | Out-Null }
+    else { Remove-Item $path -ErrorAction SilentlyContinue }
+}
+
+function Test-ProviderEnabled($id) { -not $Providers[$id].OptIn -or (Test-Option $id) }
+
 function Get-ConnectedAccounts {
     foreach ($id in $Providers.Keys) {
-        if (Test-Provider $id) { & "Get-$($id)Accounts" | Where-Object connected }
+        if ((Test-ProviderEnabled $id) -and (Test-Provider $id)) { & "Get-$($id)Accounts" | Where-Object connected }
     }
 }
 

@@ -8,7 +8,7 @@ try { $listener.Start() } catch { Start-Process $url; return }
 Start-Process $url
 
 function Get-AccountList($id) {
-    if (-not (Test-Provider $id)) { return }
+    if (-not ((Test-ProviderEnabled $id) -and (Test-Provider $id))) { return }
     & "Get-$($id)Accounts" | ForEach-Object {
         $details = if ($_.connected) { & "Get-$($id)Details" $_ } else { '' }
         [pscustomobject]@{ name = $_.name; label = $_.label; connected = $_.connected; details = $details }
@@ -22,6 +22,7 @@ function Get-ProviderList {
             label    = $Providers[$id].Label
             command  = $Providers[$id].Command
             ready    = Test-Provider $id
+            enabled  = Test-ProviderEnabled $id
             multi    = $Providers[$id].MultiAccount
             accounts = @(Get-AccountList $id)
         }

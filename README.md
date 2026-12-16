@@ -37,7 +37,7 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 |---|---|---|---|
 | Claude | [Claude Code](https://code.claude.com) | Várias | Funciona |
 | ChatGPT | [Codex CLI](https://github.com/openai/codex) | Várias | Em teste |
-| Gemini | [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) | Uma | Em teste |
+| Gemini | [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) | Uma | Experimental, desligado por padrão |
 
 ## Como começar
 
@@ -64,8 +64,9 @@ O Quomi roda só no seu computador. Não tem servidor, cadastro, anúncio nem te
 
 O que ele lê, para ficar claro:
 
-- **ChatGPT e Gemini:** pergunta a cota para a ferramenta oficial instalada no seu computador.
-- **Claude:** lê a sessão que o Claude Code salvou no seu computador e consulta o uso direto na Anthropic, por uma interface não documentada que pode mudar.
+- **Claude:** usa a cota que o próprio Claude Code informa à sua statusline, nos planos Pro, Max e Ultra. O Quomi configura isso sozinho e mantém a statusline que você já tinha. Os números se atualizam enquanto você usa o Claude Code.
+- **ChatGPT:** pergunta a cota ao Codex CLI oficial instalado no seu computador.
+- **Opções experimentais:** a leitura direta do Claude, para planos como o Team, e o Gemini vêm desligados. Antes de ativar, o Quomi explica o risco: os termos da Anthropic e do Google não permitem esse uso por apps de terceiros.
 
 ## Próximos passos
 
@@ -96,4 +97,4 @@ Para adicionar um provedor, crie `src/providers/<id>.ps1` seguindo o `codex.ps1`
 
 Feito por [Eduardo Succo](https://github.com/eduardosucco), engenheiro de dados que resolve com código os problemas que encontra no dia a dia.
 
-Projeto independente, sem vínculo com Anthropic, OpenAI ou Google. Claude, ChatGPT e Gemini são marcas dos seus donos.
+Licença MIT. Projeto independente, sem vínculo com Anthropic, OpenAI ou Google. Claude, ChatGPT e Gemini são marcas dos seus donos.

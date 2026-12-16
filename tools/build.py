@@ -1,5 +1,6 @@
 """Gera release/Quomi.cmd: instalador de arquivo único com o app embutido."""
 import base64
+import hashlib
 import io
 import textwrap
 import zipfile
@@ -25,7 +26,9 @@ def main():
     output.parent.mkdir(exist_ok=True)
     content = template.replace("__PAYLOAD__", payload())
     output.write_text(content, encoding="utf-8", newline="\r\n")
-    print(f"Instalador gerado: {output} ({output.stat().st_size} bytes)")
+    digest = hashlib.sha256(output.read_bytes()).hexdigest()
+    output.with_name("Quomi.cmd.sha256").write_text(f"{digest}  Quomi.cmd\n", encoding="utf-8")
+    print(f"Instalador gerado: {output} ({output.stat().st_size} bytes)\nSHA-256: {digest}")
 
 
 if __name__ == "__main__":

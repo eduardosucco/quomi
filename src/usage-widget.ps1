@@ -9,7 +9,9 @@ $accounts = @(
         }
     }
 )
-$pollSeconds = 180
+$accounts | Where-Object provider -eq 'claude' | ForEach-Object { Install-ClaudeStatusline $_ }
+
+$pollSeconds = 300
 $maxBackoffSeconds = 900
 $sizeFile = "$PSScriptRoot\size.txt"
 $invariant = [cultureinfo]::InvariantCulture
@@ -141,6 +143,7 @@ function Uninstall-Quomi {
     $question = 'Remover o Quomi deste computador? Suas contas continuam conectadas.'
     if ([System.Windows.Forms.MessageBox]::Show($question, 'Quomi', 'YesNo', 'Question') -ne 'Yes') { return }
     Set-Startup $false
+    Get-ClaudeAccounts | ForEach-Object { Remove-ClaudeStatusline $_ }
     Remove-Item (Get-ShortcutPath 'Desktop') -ErrorAction SilentlyContinue
     $script:uninstall = $true
     $window.Close()
@@ -171,6 +174,37 @@ $startup.Add_CheckedChanged({ Set-Startup $startup.Checked })
 $settings = [System.Windows.Forms.ToolStripMenuItem]::new('Configurações')
 [void]$settings.DropDownItems.Add($pin)
 [void]$settings.DropDownItems.Add($startup)
+[void]$settings.DropDownItems.Add('-')
+
+function Add-RiskOption($text, $option, $warning, $after) {
+    $item = [System.Windows.Forms.ToolStripMenuItem]::new($text)
+    $item.Checked = Test-Option $option
+    $item.Tag = @{ Option = $option; Warning = $warning; After = $after }
+    $item.Add_Click({
+        param($clicked)
+        $config = $clicked.Tag
+        $enable = -not $clicked.Checked
+        if ($enable -and [System.Windows.Forms.MessageBox]::Show($config.Warning, 'Quomi', 'YesNo', 'Warning') -ne 'Yes') { return }
+        Set-Option $config.Option $enable
+        $clicked.Checked = $enable
+        & $config.After
+    })
+    [void]$settings.DropDownItems.Add($item)
+}
+
+Add-RiskOption 'Leitura direta do Claude (experimental)' 'claude-direct' @'
+A leitura direta usa a sessão salva do Claude Code numa interface não documentada da Anthropic. Serve para planos sem cota na statusline, como o Team.
+
+Os termos da Anthropic não permitem que apps de terceiros usem essa sessão. A conta pode ser bloqueada.
+
+Ativar mesmo assim?
+'@ { foreach ($state in $states.Values) { $state.NextPoll = [datetime]::MinValue } }
+
+Add-RiskOption 'Gemini (experimental)' 'gemini' @'
+O Quomi vai consultar a cota pelo Antigravity CLI. O Google diz que usar o Antigravity dentro de apps de terceiros não é suportado nos planos pessoais.
+
+Ativar mesmo assim?
+'@ { [void][System.Windows.Forms.MessageBox]::Show('Reinicie o Quomi para aplicar.', 'Quomi') }
 [void]$menu.Items.Add($settings)
 
 $menu.Items.Add('Atualizar agora').Add_Click({ foreach ($state in $states.Values) { $state.NextPoll = [datetime]::MinValue } })
