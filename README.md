@@ -4,9 +4,19 @@
 
 **Quanto ainda dá para usar das suas IAs, sem abrir nenhuma delas.**
 
-Um widget pequeno no canto da tela do Windows que mostra a cota de cada conta de Claude, ChatGPT e Gemini, e quanto falta para renovar.
+Um widget pequeno no canto da tela que mostra a cota de cada conta de Claude, ChatGPT e Gemini, e quanto falta para renovar.
 
-[**Baixar o Quomi**](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.zip) · Windows 10 e 11 · grátis
+## Download
+
+| Sistema | Arquivo | Situação |
+|---|---|---|
+| **Windows 10 e 11** | [Quomi.zip](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.zip) | Estável |
+| Windows 10 e 11 (app novo) | [Quomi_0.9.0_x64-setup.exe](https://github.com/eduardosucco/quomi/releases/download/windows-v0.9.0-beta.1/Quomi_0.9.0_x64-setup.exe) | Teste |
+| **macOS** (Intel e Apple Silicon) | [Quomi_0.9.0_universal.dmg](https://github.com/eduardosucco/quomi/releases/download/macos-v0.9.0-beta.1/Quomi_0.9.0_universal.dmg) | Teste |
+| **Linux** (Ubuntu, Mint, Debian) | [Quomi_0.9.0_amd64.deb](https://github.com/eduardosucco/quomi/releases/download/linux-v0.9.0-beta.1/Quomi_0.9.0_amd64.deb) | Teste |
+| **Linux** (outras distros) | [Quomi_0.9.0_amd64.AppImage](https://github.com/eduardosucco/quomi/releases/download/linux-v0.9.0-beta.1/Quomi_0.9.0_amd64.AppImage) | Teste |
+
+Grátis. As versões de teste ainda não são assinadas: veja como abrir em [app/TESTE.md](app/TESTE.md).
 
 ---
 
@@ -43,11 +53,11 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 
 ## Como começar
 
-1. Baixe o [`Quomi.zip`](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.zip), abra e dê duplo clique no **Quomi.cmd**. Não precisa extrair.
+1. Instale pelo arquivo do seu sistema na tabela de [Download](#download). No Windows estável, abra o `Quomi.zip` e dê duplo clique no **Quomi.cmd**, sem extrair.
 2. Clique com o botão direito no widget e abra **Configurações**.
 3. Escolha o provedor, dê um nome à conta e entre pelo navegador que abrir.
 
-Se faltar o PowerShell 7, o instalador oferece instalar. Para remover, use o menu do widget. O instalador ainda não é assinado, então o Windows pode pedir confirmação: clique em "Mais informações" e em "Executar assim mesmo".
+No Windows estável, se faltar o PowerShell 7, o instalador oferece instalar. Para remover, use o menu do widget. O instalador ainda não é assinado, então o Windows pode pedir confirmação: clique em "Mais informações" e em "Executar assim mesmo".
 
 ## Atalhos
 
