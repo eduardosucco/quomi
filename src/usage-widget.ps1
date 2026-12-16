@@ -11,7 +11,11 @@ $accounts = @(
 )
 $accounts | Where-Object provider -eq 'claude' | ForEach-Object { Remove-ClaudeStatusline $_ }
 
-$pollSeconds = 300
+$intervalFile = "$PSScriptRoot\interval.txt"
+$minMinutes = 5
+$savedMinutes = 0
+if (Test-Path $intervalFile) { [void][int]::TryParse((Get-Content $intervalFile -Raw).Trim(), [ref]$savedMinutes) }
+$pollSeconds = 60 * [Math]::Max($savedMinutes, $minMinutes)
 $maxBackoffSeconds = 900
 $sizeFile = "$PSScriptRoot\size.txt"
 $invariant = [cultureinfo]::InvariantCulture
@@ -72,7 +76,7 @@ function Complete-Request($account) {
         (Get-Control "name_$($account.key)").ToolTip = "Atualizado às $(Get-Date -Format 'HH:mm')"
         Set-Status $account ''
     } catch {
-        $state.Wait = [Math]::Min($state.Wait * 2, $maxBackoffSeconds)
+        $state.Wait = [Math]::Min($state.Wait * 2, [Math]::Max($maxBackoffSeconds, $pollSeconds))
         $panel = Get-Control "rows_$($account.key)"
         if ($panel.Children.Count -and $panel.Children[0] -is [Windows.Controls.TextBlock]) { $panel.Children.Clear() }
         Set-Status $account $_.Exception.Message
@@ -207,7 +211,54 @@ Ativar mesmo assim?
 '@ { [void][System.Windows.Forms.MessageBox]::Show('Reinicie o Quomi para aplicar.', 'Quomi') }
 [void]$menu.Items.Add($settings)
 
-$menu.Items.Add('Atualizar agora').Add_Click({ foreach ($state in $states.Values) { $state.NextPoll = [datetime]::MinValue } })
+function Update-IntervalMenu {
+    $minutes = $pollSeconds / 60
+    $preset = $false
+    foreach ($item in $intervalMenu.DropDownItems) {
+        if ($item.Tag -is [int]) { $item.Checked = $item.Tag -eq $minutes; $preset = $preset -or $item.Checked }
+    }
+    $custom.Checked = -not $preset
+    $custom.Text = if ($preset) { 'Personalizado...' } else { "Personalizado ($minutes min)..." }
+}
+
+function Set-PollInterval($minutes) {
+    $script:pollSeconds = 60 * [Math]::Max([int]$minutes, $minMinutes)
+    Set-Content $intervalFile ($pollSeconds / 60)
+    foreach ($state in $states.Values) {
+        $state.Wait = $pollSeconds
+        $state.NextPoll = (Get-Date).AddSeconds($pollSeconds)
+    }
+    Update-IntervalMenu
+}
+
+function Show-IntervalDialog {
+    $form = [System.Windows.Forms.Form]@{
+        Text = 'Quomi'; FormBorderStyle = 'FixedDialog'; StartPosition = 'CenterScreen'; TopMost = $true
+        MaximizeBox = $false; MinimizeBox = $false; AutoSize = $true; AutoSizeMode = 'GrowAndShrink'; Padding = 12
+    }
+    $layout = [System.Windows.Forms.FlowLayoutPanel]@{ FlowDirection = 'TopDown'; AutoSize = $true }
+    $label = [System.Windows.Forms.Label]@{ Text = "Atualizar a cada quantos minutos? (mínimo $minMinutes)"; AutoSize = $true }
+    $field = [System.Windows.Forms.NumericUpDown]@{ Minimum = $minMinutes; Maximum = 1440; Value = $pollSeconds / 60 }
+    $ok = [System.Windows.Forms.Button]@{ Text = 'OK'; DialogResult = 'OK' }
+    $layout.Controls.AddRange(@($label, $field, $ok))
+    $form.Controls.Add($layout)
+    $form.AcceptButton = $ok
+    if ($form.ShowDialog() -eq 'OK') { Set-PollInterval $field.Value }
+    $form.Dispose()
+}
+
+$intervalMenu = [System.Windows.Forms.ToolStripMenuItem]::new('Atualização')
+$intervalMenu.DropDownItems.Add('Atualizar agora').Add_Click({ foreach ($state in $states.Values) { $state.NextPoll = [datetime]::MinValue } })
+[void]$intervalMenu.DropDownItems.Add('-')
+foreach ($minutes in 5, 10, 15, 30, 60) {
+    $item = $intervalMenu.DropDownItems.Add($(if ($minutes -lt 60) { "A cada $minutes min" } else { 'A cada 1 h' }))
+    $item.Tag = $minutes
+    $item.Add_Click({ param($clicked) Set-PollInterval $clicked.Tag })
+}
+$custom = $intervalMenu.DropDownItems.Add('Personalizado...')
+$custom.Add_Click({ Show-IntervalDialog })
+Update-IntervalMenu
+[void]$menu.Items.Add($intervalMenu)
 $menu.Items.Add('Gerenciar contas').Add_Click({ Start-AccountManager })
 $menu.Items.Add('Sair').Add_Click({ $window.Close() })
 [void]$menu.Items.Add('-')
