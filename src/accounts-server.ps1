@@ -59,7 +59,7 @@ while ($running) {
     if ($request.HttpMethod -eq 'GET' -and $path -eq '/') {
         $theme = Get-Theme
         $css = ($theme.Keys | ForEach-Object { "--$($_.ToLower()): $($theme[$_])" }) -join '; '
-        $page = (Get-Content "$PSScriptRoot\accounts.html" -Raw).Replace('__TOKEN__', $token).Replace('__THEME__', $css)
+        $page = (Get-Content "$PSScriptRoot\accounts.html" -Raw).Replace('__TOKEN__', $token).Replace('__THEME__', $css).Replace('__LOGO__', (Get-Content "$PSScriptRoot\logo.svg" -Raw -ErrorAction SilentlyContinue))
         Send-Response $context $page 'text/html'
         continue
     }
