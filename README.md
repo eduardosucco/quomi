@@ -1,26 +1,27 @@
 <p align="center">
-  <img src="assets/logo.svg" width="96" alt="Kota">
+  <img src="assets/logo.svg" width="96" alt="Quomi">
 </p>
 
-<h1 align="center">Kota</h1>
+<h1 align="center">Quomi</h1>
 
 <p align="center">
-  <b>Todas as suas cotas de IA num relance.</b><br>
+  <b>Medição da sua cota de IA, num relance.</b><br>
+  <sub><i>Quomi</i> vem de <b>quo</b>ta + <b>mi</b> (medição).</sub><br>
   Um widget leve para Windows que mostra quanto ainda resta em cada conta de IA, e quando ela renova.
 </p>
 
 <p align="center">
-  <a href="https://github.com/eduardosucco/kota/releases/latest"><b>⬇ Baixar a última versão</b></a>
+  <a href="https://github.com/eduardosucco/quomi/releases/latest"><b>⬇ Baixar a última versão</b></a>
 </p>
 
 ---
 
 ## Por que existe
 
-Quem usa várias IAs, ou várias contas da mesma IA, descobre o limite do pior jeito: no meio da tarefa. O Kota fica no canto da tela e responde, sem abrir nada, a pergunta *"em qual conta eu ainda tenho fôlego?"*.
+Quem usa várias IAs, ou várias contas da mesma IA, descobre o limite do pior jeito: no meio da tarefa. O Quomi fica no canto da tela e responde, sem abrir nada, a pergunta *"em qual conta eu ainda tenho fôlego?"*.
 
 - **Rápido:** os números aparecem no canto da tela, sem abrir site nem terminal.
-- **Leve:** alguns scripts nativos do Windows, sem Electron, sem servidor e sem conta no Kota.
+- **Leve:** alguns scripts nativos do Windows, sem Electron, sem servidor e sem conta no Quomi.
 - **Discreto:** fica semitransparente, some com um clique e reaparece pela bandeja.
 - **Local:** seus logins nunca saem do seu computador.
 
@@ -32,14 +33,14 @@ Quem usa várias IAs, ou várias contas da mesma IA, descobre o limite do pior j
 | ChatGPT (Codex) | 🔜 Em breve | — |
 | Gemini (Gemini CLI) | 🔜 Em breve | — |
 
-Quer outro? [Abra uma issue](https://github.com/eduardosucco/kota/issues).
+Quer outro? [Abra uma issue](https://github.com/eduardosucco/quomi/issues).
 
 ## Instalação
 
-1. Baixe o **[`Kota.cmd`](https://github.com/eduardosucco/kota/releases/latest/download/Kota.cmd)**.
+1. Baixe o **[`Quomi.cmd`](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.cmd)**.
 2. Dê duplo clique nele.
 
-Pronto: o Kota abre no canto inferior direito, ganha um atalho na área de trabalho. O instalador pergunta se ele deve iniciar com o Windows. Para atualizar, baixe a versão nova e rode de novo.
+Pronto: o Quomi abre no canto inferior direito, ganha um atalho na área de trabalho. O instalador pergunta se ele deve iniciar com o Windows. Para atualizar, baixe a versão nova e rode de novo.
 
 **Requisitos:** Windows 10 ou 11 e a ferramenta oficial de cada provedor (por exemplo, o [Claude Code](https://code.claude.com)). Se faltar o PowerShell 7, o instalador pergunta se pode instalá-lo.
 
@@ -71,9 +72,9 @@ As barras mudam de cor conforme o uso: verde até 50%, laranja até 80%, vermelh
 
 ## Privacidade
 
-- O Kota não tem servidor, conta, telemetria nem anúncios.
+- O Quomi não tem servidor, conta, telemetria nem anúncios.
 - Os logins são feitos pela ferramenta oficial de cada provedor e ficam onde ela já guarda (por exemplo, `%USERPROFILE%\.claude`).
-- Para mostrar o uso, o Kota lê a sessão local dessa ferramenta e consulta apenas o servidor do próprio provedor (`api.anthropic.com`, no caso do Claude).
+- Para mostrar o uso, o Quomi lê a sessão local dessa ferramenta e consulta apenas o servidor do próprio provedor (`api.anthropic.com`, no caso do Claude).
 - A página de contas roda em `localhost` e só aceita pedidos dela mesma.
 
 ## Desinstalar
@@ -86,10 +87,10 @@ Botão direito no widget ou no ícone da bandeja → **Desinstalar**. Seus login
 Depende do que o provedor informa para cada plano. Se a conta não mostrar números, abra uma issue com o tipo de plano.
 
 **Gasta meus limites?**
-Não. O Kota apenas consulta o uso, a cada 3 minutos, e espera mais se o provedor pedir.
+Não. O Quomi apenas consulta o uso, a cada 3 minutos, e espera mais se o provedor pedir.
 
 **Por que precisa do PowerShell 7?**
-Para continuar leve: o Kota é feito em PowerShell e WPF, que já vêm com o Windows. Um instalador `.exe` está nos planos.
+Para continuar leve: o Quomi é feito em PowerShell e WPF, que já vêm com o Windows. Um instalador `.exe` está nos planos.
 
 ## Roteiro
 
@@ -112,7 +113,7 @@ src/
     claude-connect.ps1  login oficial em janela anônima
 assets/                 logo e ícone
 tools/
-  build.py              gera o instalador release/Kota.cmd
+  build.py              gera o instalador release/Quomi.cmd
   installer.cmd         modelo do instalador
   make-icon.py          gera o ícone
 ```
@@ -121,4 +122,4 @@ tools/
 
 ---
 
-<sub>O Kota é um projeto independente, sem vínculo com Anthropic, OpenAI ou Google. Os nomes dos provedores aparecem apenas para indicar compatibilidade.</sub>
+<sub>O Quomi é um projeto independente, sem vínculo com Anthropic, OpenAI ou Google. Os nomes dos provedores aparecem apenas para indicar compatibilidade.</sub>

@@ -24,7 +24,9 @@ function New-RowXaml($account, $limit) {
     <ColumnDefinition Width="36"/><ColumnDefinition Width="42"/>
   </Grid.ColumnDefinitions>
   <TextBlock Text="$limit" Foreground="#8F8996"/>
-  <ProgressBar x:Name="bar_$id" Grid.Column="1" Height="4" Maximum="100" BorderThickness="0" Background="#33FFFFFF"/>
+  <Border Grid.Column="1" Width="64" Height="6" CornerRadius="3" Background="#2A2730" HorizontalAlignment="Left" VerticalAlignment="Center">
+    <Border x:Name="bar_$id" Width="0" CornerRadius="3" HorizontalAlignment="Left"/>
+  </Border>
   <TextBlock x:Name="percent_$id" Grid.Column="2" Text="--" Foreground="White" TextAlignment="Right"/>
   <TextBlock x:Name="reset_$id" Grid.Column="3" Foreground="#8F8996" TextAlignment="Right"/>
 </Grid>
@@ -44,7 +46,7 @@ if (-not $accounts) {
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Kota" SizeToContent="WidthAndHeight" WindowStyle="None" FontSize="11"
+        Title="Quomi" SizeToContent="WidthAndHeight" WindowStyle="None" FontSize="11"
         AllowsTransparency="True" Background="Transparent" Topmost="True" ShowInTaskbar="False" Opacity="0.75">
   <Border Background="#E60D0F12" CornerRadius="8" Padding="10,6">
     <StackPanel>
@@ -116,9 +118,9 @@ function Update-Row($account, $limit, $data) {
     $percent = [Math]::Round($data.Percent)
     (Get-Control "percent_$id").Text = "$percent%"
     $bar = Get-Control "bar_$id"
-    $bar.Value = [Math]::Min($percent, 100)
+    $bar.Width = 0.64 * [Math]::Min($percent, 100)
     $color = if ($percent -ge 80) { '#E5484D' } elseif ($percent -ge 50) { '#FF7A59' } else { '#D9F08C' }
-    $bar.Foreground = [Windows.Media.BrushConverter]::new().ConvertFromString($color)
+    $bar.Background = [Windows.Media.BrushConverter]::new().ConvertFromString($color)
     $states[$account.key].Resets[$limit] = $data.ResetsAt
     Update-Countdown $account $limit
 }
@@ -154,9 +156,9 @@ function Set-Scale($value) {
     Set-Content $sizeFile $script:scale.ToString($invariant)
 }
 
-function Uninstall-Kota {
-    $question = 'Remover o Kota deste computador? Suas contas continuam conectadas.'
-    if ([System.Windows.Forms.MessageBox]::Show($question, 'Kota', 'YesNo', 'Question') -ne 'Yes') { return }
+function Uninstall-Quomi {
+    $question = 'Remover o Quomi deste computador? Suas contas continuam conectadas.'
+    if ([System.Windows.Forms.MessageBox]::Show($question, 'Quomi', 'YesNo', 'Question') -ne 'Yes') { return }
     Set-Startup $false
     Remove-Item (Get-ShortcutPath 'Desktop') -ErrorAction SilentlyContinue
     $script:uninstall = $true
@@ -194,11 +196,11 @@ $menu.Items.Add('Atualizar agora').Add_Click({ foreach ($state in $states.Values
 $menu.Items.Add('Gerenciar contas').Add_Click({ Start-AccountManager })
 $menu.Items.Add('Sair').Add_Click({ $window.Close() })
 [void]$menu.Items.Add('-')
-$menu.Items.Add('Desinstalar').Add_Click({ Uninstall-Kota })
+$menu.Items.Add('Desinstalar').Add_Click({ Uninstall-Quomi })
 
 $tray = [System.Windows.Forms.NotifyIcon]::new()
-$tray.Icon = [System.Drawing.Icon]::new("$PSScriptRoot\kota.ico", 16, 16)
-$tray.Text = 'Kota'
+$tray.Icon = [System.Drawing.Icon]::new("$PSScriptRoot\quomi.ico", 16, 16)
+$tray.Text = 'Quomi'
 $tray.ContextMenuStrip = $menu
 $tray.Add_MouseClick({
     param($source, $click)
@@ -249,7 +251,7 @@ $timer.Start()
 $timer.Stop()
 $tray.Dispose()
 $client.Dispose()
-if ($uninstall -and $PSScriptRoot -eq "$env:LOCALAPPDATA\Kota") {
+if ($uninstall -and $PSScriptRoot -eq "$env:LOCALAPPDATA\Quomi") {
     Set-Location $env:TEMP
     Remove-Item $PSScriptRoot -Recurse -Force
 }

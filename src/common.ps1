@@ -30,19 +30,19 @@ function Open-PrivateWindow($url) {
 }
 
 function Get-ShortcutPath($folder) {
-    Join-Path ([Environment]::GetFolderPath($folder)) 'Kota.lnk'
+    Join-Path ([Environment]::GetFolderPath($folder)) 'Quomi.lnk'
 }
 
-function New-KotaShortcut($folder) {
+function New-QuomiShortcut($folder) {
     $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Get-ShortcutPath $folder))
     $shortcut.TargetPath = 'conhost.exe'
     $shortcut.Arguments = "--headless `"$PSHOME\pwsh.exe`" -NoProfile -File `"$AppDir\usage-widget.ps1`""
-    $shortcut.IconLocation = "$AppDir\kota.ico"
+    $shortcut.IconLocation = "$AppDir\quomi.ico"
     $shortcut.Save()
 }
 
 function Set-Startup($enabled) {
-    if ($enabled) { New-KotaShortcut 'Startup' }
+    if ($enabled) { New-QuomiShortcut 'Startup' }
     else { Remove-Item (Get-ShortcutPath 'Startup') -ErrorAction SilentlyContinue }
 }
 

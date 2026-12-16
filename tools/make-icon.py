@@ -1,4 +1,4 @@
-"""Gera assets/kota.ico e assets/kota.png a partir da geometria do logo (sem dependências)."""
+"""Gera assets/quomi.ico e assets/quomi.png a partir da geometria do logo (sem dependências)."""
 import struct
 import sys
 import zlib
@@ -6,16 +6,16 @@ from pathlib import Path
 
 GRID = 256
 BACKGROUND = (13, 15, 18)
-TRACK, ORANGE, LIME, YELLOW = (74, 59, 85), (255, 106, 0), (217, 240, 140), (255, 197, 61)
+TRACK, ORANGE, LIME = (42, 39, 48), (255, 106, 0), (217, 240, 140)
 STROKES = [
-    ((72, 62), (72, 194), ORANGE),
-    ((118, 128), (150, 160), YELLOW),
-    ((118, 128), (167, 79), LIME),
-    ((118, 128), (184, 62), TRACK),
-    ((118, 128), (184, 194), TRACK),
+    ((72, 80), (152, 80), ORANGE),
+    ((72, 128), (136, 128), LIME),
+    ((72, 176), (96, 176), LIME),
+    ((72, 80), (184, 80), TRACK),
+    ((72, 128), (184, 128), TRACK),
+    ((72, 176), (184, 176), TRACK),
 ]
-HALF_STROKE, CORNER = 18, 56
-
+HALF_STROKE, CORNER = 16, 56
 
 def inside_tile(x, y):
     cx = min(max(x, CORNER), GRID - CORNER)
@@ -73,8 +73,8 @@ def ico(images):
 
 def main(out_dir):
     images = [(size, render(size)) for size in (16, 32, 48, 256)]
-    (out_dir / "kota.ico").write_bytes(ico(images))
-    (out_dir / "kota.png").write_bytes(images[-1][1])
+    (out_dir / "quomi.ico").write_bytes(ico(images))
+    (out_dir / "quomi.png").write_bytes(images[-1][1])
     print(f"Ícones gerados em {out_dir}")
 
 
