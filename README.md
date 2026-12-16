@@ -6,7 +6,7 @@
 
 Um widget pequeno no canto da tela do Windows que mostra a cota de cada conta de Claude, ChatGPT e Gemini, e quanto falta para renovar.
 
-[**Baixar o Quomi.cmd**](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.cmd) · Windows 10 e 11 · grátis
+[**Baixar o Quomi**](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi-Setup.exe) · Windows 10 e 11 · grátis
 
 ---
 
@@ -29,7 +29,7 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 | **Login em janela anônima** | Conecta uma conta nova sem misturar com a que já está aberta no navegador |
 | **Gerenciador de contas** | Conecta, desconecta e exclui contas numa página local |
 | **Discreto** | Semitransparente, arrastável, do tamanho que você quiser, e some com um duplo clique |
-| **Instalação expressa** | Um arquivo, um duplo clique, nada para configurar |
+| **Instalação expressa** | Um instalador, um duplo clique, nada para configurar |
 
 ## Provedores
 
@@ -41,11 +41,11 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 
 ## Como começar
 
-1. Baixe o [`Quomi.cmd`](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.cmd) e dê duplo clique.
+1. Baixe o [`Quomi-Setup.exe`](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi-Setup.exe) e dê duplo clique.
 2. Clique com o botão direito no widget e abra **Gerenciar contas**.
 3. Escolha o provedor, dê um nome à conta e entre pela janela anônima que abrir.
 
-Se faltar o PowerShell 7, o instalador oferece instalar. O arquivo ainda não é assinado, então o Windows pode pedir confirmação: clique em "Mais informações" e em "Executar assim mesmo".
+Se faltar o PowerShell 7, o instalador oferece instalar. Para remover, use "Aplicativos instalados" do Windows ou o menu do widget. O instalador ainda não é assinado, então o Windows pode pedir confirmação: clique em "Mais informações" e em "Executar assim mesmo".
 
 ## Atalhos
 
@@ -85,7 +85,9 @@ PowerShell 7 com WPF, sem dependências externas.
 |---|---|
 | `src` | Widget, gerenciador de contas e um arquivo por provedor |
 | `assets` | Logo e ícone |
-| `tools` | Geração do ícone e do instalador |
+| `tools` | Geração do ícone, do instalador e dos manifestos do winget |
+
+Para gerar o instalador é preciso o [NSIS](https://nsis.sourceforge.io).
 
 ```bash
 python3 tools/build.py

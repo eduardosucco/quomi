@@ -142,6 +142,12 @@ function Set-Scale($value) {
 function Uninstall-Quomi {
     $question = 'Remover o Quomi deste computador? Suas contas continuam conectadas.'
     if ([System.Windows.Forms.MessageBox]::Show($question, 'Quomi', 'YesNo', 'Question') -ne 'Yes') { return }
+    $uninstaller = "$PSScriptRoot\uninstall.exe"
+    if (Test-Path $uninstaller) {
+        Start-Process $uninstaller '/S'
+        $window.Close()
+        return
+    }
     Set-Startup $false
     Get-ClaudeAccounts | ForEach-Object { Remove-ClaudeStatusline $_ }
     Remove-Item (Get-ShortcutPath 'Desktop') -ErrorAction SilentlyContinue
