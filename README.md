@@ -39,7 +39,7 @@ Quer outro? [Abra uma issue](https://github.com/eduardosucco/kota/issues).
 1. Baixe o **[`Kota.cmd`](https://github.com/eduardosucco/kota/releases/latest/download/Kota.cmd)**.
 2. Dê duplo clique nele.
 
-Pronto: o Kota abre no canto inferior direito, ganha um atalho na área de trabalho e passa a iniciar com o Windows. Para atualizar, baixe a versão nova e rode de novo.
+Pronto: o Kota abre no canto inferior direito, ganha um atalho na área de trabalho. O instalador pergunta se ele deve iniciar com o Windows. Para atualizar, baixe a versão nova e rode de novo.
 
 **Requisitos:** Windows 10 ou 11 e a ferramenta oficial de cada provedor (por exemplo, o [Claude Code](https://code.claude.com)). Se faltar o PowerShell 7, o instalador pergunta se pode instalá-lo.
 
@@ -63,7 +63,8 @@ Para remover uma conta, use **Desconectar** na mesma página.
 | Mover | Arraste o widget |
 | Ocultar ou mostrar | Duplo clique no widget, ou clique no ícone da bandeja |
 | Mudar o tamanho | `Ctrl` + rolagem do mouse, ou botão direito → **Tamanho** |
-| Fixar por cima das janelas | Botão direito → **Sempre visível** |
+| Fixar por cima das janelas | Botão direito → **Configurações → Sempre visível** |
+| Ligar ou desligar o início com o Windows | Botão direito → **Configurações → Iniciar com o Windows** |
 | Atualizar agora | Botão direito → **Atualizar agora** |
 
 As barras mudam de cor conforme o uso: verde até 50%, laranja até 80%, vermelho acima disso. Ao lado de cada barra aparece o tempo até renovar.

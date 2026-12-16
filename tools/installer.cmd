@@ -36,14 +36,10 @@ __PAYLOAD__
 Expand-Archive $zip $target -Force
 Remove-Item $zip
 
-$shell = New-Object -ComObject WScript.Shell
-foreach ($folder in 'Desktop', 'Startup') {
-    $shortcut = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath($folder)) 'Kota.lnk'))
-    $shortcut.TargetPath = 'conhost.exe'
-    $shortcut.Arguments = "--headless `"$PSHOME\pwsh.exe`" -NoProfile -File `"$target\usage-widget.ps1`""
-    $shortcut.IconLocation = "$target\kota.ico"
-    $shortcut.Save()
-}
+. "$target\common.ps1"
+New-KotaShortcut 'Desktop'
+$answer = Read-Host 'Iniciar o Kota junto com o Windows? (S/N)'
+Set-Startup ($answer -match '^\s*s')
 
-Invoke-Item (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Kota.lnk')
-Write-Host 'Kota instalado. Ele inicia junto com o Windows.'
+Invoke-Item (Get-ShortcutPath 'Desktop')
+Write-Host 'Kota instalado. Para mudar a inicialização: botão direito > Configurações.'

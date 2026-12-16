@@ -157,9 +157,8 @@ function Set-Scale($value) {
 function Uninstall-Kota {
     $question = 'Remover o Kota deste computador? Suas contas continuam conectadas.'
     if ([System.Windows.Forms.MessageBox]::Show($question, 'Kota', 'YesNo', 'Question') -ne 'Yes') { return }
-    foreach ($folder in 'Desktop', 'Startup') {
-        Remove-Item (Join-Path ([Environment]::GetFolderPath($folder)) 'Kota.lnk') -ErrorAction SilentlyContinue
-    }
+    Set-Startup $false
+    Remove-Item (Get-ShortcutPath 'Desktop') -ErrorAction SilentlyContinue
     $script:uninstall = $true
     $window.Close()
 }
@@ -180,7 +179,16 @@ $pin = [System.Windows.Forms.ToolStripMenuItem]::new('Sempre visível')
 $pin.CheckOnClick = $true
 $pin.Checked = $true
 $pin.Add_CheckedChanged({ $window.Topmost = $pin.Checked })
-[void]$menu.Items.Add($pin)
+
+$startup = [System.Windows.Forms.ToolStripMenuItem]::new('Iniciar com o Windows')
+$startup.CheckOnClick = $true
+$startup.Checked = Test-Path (Get-ShortcutPath 'Startup')
+$startup.Add_CheckedChanged({ Set-Startup $startup.Checked })
+
+$settings = [System.Windows.Forms.ToolStripMenuItem]::new('Configurações')
+[void]$settings.DropDownItems.Add($pin)
+[void]$settings.DropDownItems.Add($startup)
+[void]$menu.Items.Add($settings)
 
 $menu.Items.Add('Atualizar agora').Add_Click({ foreach ($state in $states.Values) { $state.NextPoll = [datetime]::MinValue } })
 $menu.Items.Add('Gerenciar contas').Add_Click({ Start-AccountManager })

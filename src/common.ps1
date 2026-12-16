@@ -29,6 +29,23 @@ function Open-PrivateWindow($url) {
     Start-Process $exe -ArgumentList $flag, $url
 }
 
+function Get-ShortcutPath($folder) {
+    Join-Path ([Environment]::GetFolderPath($folder)) 'Kota.lnk'
+}
+
+function New-KotaShortcut($folder) {
+    $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Get-ShortcutPath $folder))
+    $shortcut.TargetPath = 'conhost.exe'
+    $shortcut.Arguments = "--headless `"$PSHOME\pwsh.exe`" -NoProfile -File `"$AppDir\usage-widget.ps1`""
+    $shortcut.IconLocation = "$AppDir\kota.ico"
+    $shortcut.Save()
+}
+
+function Set-Startup($enabled) {
+    if ($enabled) { New-KotaShortcut 'Startup' }
+    else { Remove-Item (Get-ShortcutPath 'Startup') -ErrorAction SilentlyContinue }
+}
+
 function Start-AccountManager {
     $server = "$AppDir\accounts-server.ps1"
     Start-Process conhost.exe -ArgumentList '--headless', "`"$PSHOME\pwsh.exe`"", '-NoProfile', '-File', "`"$server`""
