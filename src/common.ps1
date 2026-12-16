@@ -1,7 +1,7 @@
 $Providers = [ordered]@{
-    claude = @{ Label = 'Claude'; Command = 'claude'; MultiAccount = $true }
-    codex  = @{ Label = 'ChatGPT'; Command = 'codex'; MultiAccount = $true }
-    gemini = @{ Label = 'Gemini'; Command = 'agy'; MultiAccount = $false; OptIn = $true }
+    claude = @{ Label = 'Claude'; Command = 'claude'; MultiAccount = $true; Install = 'https://code.claude.com/docs/en/setup' }
+    codex  = @{ Label = 'ChatGPT'; Command = 'codex'; MultiAccount = $true; Install = 'https://developers.openai.com/codex/cli' }
+    gemini = @{ Label = 'Gemini'; Command = 'agy'; MultiAccount = $false; OptIn = $true; Install = 'https://antigravity.google/docs/cli/install' }
 }
 foreach ($providerId in @($Providers.Keys)) { . "$PSScriptRoot\providers\$providerId.ps1" }
 $AppDir = $PSScriptRoot
@@ -86,6 +86,12 @@ function New-QuomiShortcut($folder) {
 function Set-Startup($enabled) {
     if ($enabled) { New-QuomiShortcut 'Startup' }
     else { Remove-Item (Get-ShortcutPath 'Startup') -ErrorAction SilentlyContinue }
+}
+
+function Request-WidgetReload { New-Item -ItemType File -Force "$AppDir\reload" | Out-Null }
+
+function Start-Widget {
+    Start-Process conhost.exe -ArgumentList '--headless', "`"$PSHOME\pwsh.exe`"", '-NoProfile', '-File', "`"$AppDir\usage-widget.ps1`""
 }
 
 function Start-AccountManager {

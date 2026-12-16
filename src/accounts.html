@@ -45,7 +45,7 @@
   <input id="name" placeholder="nome da conta (ex.: pessoal)" pattern="[a-z0-9\-]{1,20}" title="letras minúsculas, números e hífen" required>
   <button class="green" data-icon="plus">Adicionar</button>
 </form>
-<footer>Após conectar, conclua o login na janela que abrir e clique em Atualizar. Reinicie o widget para ver a mudança.</footer>
+<footer>Após conectar, conclua o login na janela que abrir e clique em Atualizar. O widget se atualiza sozinho.</footer>
 <script>
 const token = '__TOKEN__';
 const icons = {
@@ -106,10 +106,29 @@ function renderAccount(provider, account) {
   return card;
 }
 
+function notice(text, button) {
+  const card = element('div', { className: 'card' });
+  const info = element('div', { className: 'info' });
+  info.append(element('small', { textContent: text }));
+  const actions = element('div', { className: 'actions' });
+  actions.append(button);
+  card.append(info, actions);
+  return card;
+}
+
 function renderProvider(provider) {
   const title = element('h2', { textContent: provider.label });
-  if (!provider.enabled) title.append(element('em', { textContent: 'experimental: ative em Configurações no widget' }));
-  else if (!provider.ready) title.append(element('em', { textContent: `instale o comando ${provider.command}` }));
+  if (!provider.enabled) {
+    title.append(element('em', { textContent: 'experimental' }));
+    const question = `Ativar o ${provider.label}? O Quomi vai consultar a cota pelo comando ${provider.command}. O provedor diz que esse uso por apps de terceiros não é suportado nos planos pessoais.`;
+    return [title, notice('Desligado por padrão.', actionButton('Ativar', 'yellow', 'power', question, () => post('enable', provider.id)))];
+  }
+  if (!provider.ready) {
+    const install = element('button', { textContent: 'Como instalar', className: 'yellow' });
+    addIcon(install, 'link');
+    install.onclick = () => window.open(provider.install, '_blank');
+    return [title, notice(`Instale o comando ${provider.command} e clique em Atualizar.`, install)];
+  }
   return [title, ...provider.accounts.map(account => renderAccount(provider, account))];
 }
 

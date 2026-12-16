@@ -208,7 +208,7 @@ Add-RiskOption 'Gemini (experimental)' 'gemini' @'
 O Quomi vai consultar a cota pelo Antigravity CLI. O Google diz que usar o Antigravity dentro de apps de terceiros não é suportado nos planos pessoais.
 
 Ativar mesmo assim?
-'@ { [void][System.Windows.Forms.MessageBox]::Show('Reinicie o Quomi para aplicar.', 'Quomi') }
+'@ { Request-WidgetReload }
 [void]$menu.Items.Add($settings)
 
 function Update-IntervalMenu {
@@ -298,7 +298,15 @@ $window.Add_Closed({ [Windows.Threading.Dispatcher]::CurrentDispatcher.InvokeShu
 
 $timer = [Windows.Threading.DispatcherTimer]::new()
 $timer.Interval = [TimeSpan]::FromSeconds(1)
+$reloadFile = "$PSScriptRoot\reload"
+Remove-Item $reloadFile -ErrorAction SilentlyContinue
 $timer.Add_Tick({
+    if (Test-Path $reloadFile) {
+        Remove-Item $reloadFile -ErrorAction SilentlyContinue
+        $script:reload = $true
+        $window.Close()
+        return
+    }
     foreach ($account in $accounts) {
         $state = $states[$account.key]
         if ($state.Job) {
@@ -323,6 +331,7 @@ $timer.Start()
 $timer.Stop()
 $tray.Dispose()
 Get-Job | Remove-Job -Force
+if ($reload) { Start-Widget }
 if ($uninstall -and $PSScriptRoot -eq "$env:LOCALAPPDATA\Quomi") {
     Set-Location $env:TEMP
     Remove-Item $PSScriptRoot -Recurse -Force

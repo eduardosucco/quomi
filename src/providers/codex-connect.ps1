@@ -8,7 +8,7 @@ try {
     Open-PrivateWindow $login.authUrl
     Write-Host 'Quomi: entre na conta pela janela anônima. Esta janela fecha o login sozinha.'
     $result = (Receive-CodexMessage $server -method 'account/login/completed' -seconds 300).params
-    if ($result.success) { Write-Host 'Conta conectada.' } else { Write-Host "Falha no login: $($result.error)" }
+    if ($result.success) { Request-WidgetReload; Write-Host 'Conta conectada.' } else { Write-Host "Falha no login: $($result.error)" }
 } catch {
     Write-Host "Falha no login: $($_.Exception.Message)"
 } finally {

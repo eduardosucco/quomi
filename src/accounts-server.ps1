@@ -21,6 +21,7 @@ function Get-ProviderList {
             id       = $id
             label    = $Providers[$id].Label
             command  = $Providers[$id].Command
+            install  = $Providers[$id].Install
             ready    = Test-Provider $id
             enabled  = Test-ProviderEnabled $id
             multi    = $Providers[$id].MultiAccount
@@ -70,8 +71,9 @@ while ($running) {
         switch ($path) {
             '/api/list' { $body, $type = (ConvertTo-Json @(Get-ProviderList) -Depth 5), 'application/json' }
             '/api/login' { & "Connect-$($provider)Account" $name }
-            '/api/logout' { & "Disconnect-$($provider)Account" $name }
+            '/api/logout' { & "Disconnect-$($provider)Account" $name; Request-WidgetReload }
             '/api/delete' { & "Remove-$($provider)Account" $name }
+            '/api/enable' { if ($Providers[$provider].OptIn) { Set-Option $provider $true; Request-WidgetReload } }
             '/api/quit' { $running = $false }
         }
     } catch {
