@@ -22,6 +22,7 @@ function Get-ProviderList {
             label    = $Providers[$id].Label
             command  = $Providers[$id].Command
             install  = $Providers[$id].Install
+            logo     = Get-ProviderLogo $id
             ready    = Test-Provider $id
             enabled  = Test-ProviderEnabled $id
             multi    = $Providers[$id].MultiAccount

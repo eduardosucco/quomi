@@ -44,7 +44,7 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 
 1. Baixe o [`Quomi.cmd`](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.cmd) e dê duplo clique.
 2. Clique com o botão direito no widget e abra **Gerenciar contas**.
-3. Escolha o provedor, dê um nome à conta e entre pelo navegador que abrir. Para o Gemini, clique em **Ativar** e depois em **Conectar** no bloco dele.
+3. Escolha o provedor, dê um nome à conta e entre pelo navegador que abrir. Para o Gemini, clique antes em **Ativar** no bloco dele.
 
 Se faltar o PowerShell 7, o instalador oferece instalar. Para remover, use o menu do widget. O arquivo ainda não é assinado, então o Windows pode pedir confirmação: clique em "Mais informações" e em "Executar assim mesmo".
 

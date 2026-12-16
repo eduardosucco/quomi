@@ -1,6 +1,10 @@
+function Get-GeminiRecord { "$AppDir\gemini-account" }
+
 function Get-GeminiAccounts {
+    if (-not (Test-Path (Get-GeminiRecord))) { return }
+    $name = (Get-Content (Get-GeminiRecord) -Raw).Trim()
     agy login --status *> $null
-    New-Account 'gemini' '' "$env:USERPROFILE\.gemini" ($LASTEXITCODE -eq 0)
+    New-Account 'gemini' $name "$env:USERPROFILE\.gemini" ($LASTEXITCODE -eq 0)
 }
 
 function Get-GeminiDetails($account) {
@@ -8,11 +12,15 @@ function Get-GeminiDetails($account) {
     if ($status -match '[\w.+-]+@[\w-]+(\.[\w-]+)+') { $Matches[0] } else { 'Conta do Antigravity CLI' }
 }
 
-function Connect-GeminiAccount($name) { Start-Script 'gemini-connect.ps1' }
+function Connect-GeminiAccount($name) {
+    $record = Get-GeminiRecord
+    if (-not (Test-Path $record)) { Set-Content $record $name }
+    Start-Script 'gemini-connect.ps1'
+}
 
 function Disconnect-GeminiAccount($name) { agy logout | Out-Null }
 
-function Remove-GeminiAccount($name) { }
+function Remove-GeminiAccount($name) { Remove-Item (Get-GeminiRecord) -ErrorAction SilentlyContinue }
 
 function ConvertTo-GeminiLabel($title) {
     switch -Regex ($title) {

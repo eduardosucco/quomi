@@ -22,7 +22,7 @@ $invariant = [cultureinfo]::InvariantCulture
 
 $sections = foreach ($account in $accounts) {
     $title = [Security.SecurityElement]::Escape($account.title)
-    "<TextBlock x:Name=`"name_$($account.key)`" Text=`"$title`" Foreground=`"#FF6A00`" FontWeight=`"SemiBold`" Margin=`"0,2,0,0`"/>"
+    "<StackPanel Orientation=`"Horizontal`" Margin=`"0,2,0,0`"><Viewbox x:Name=`"logo_$($account.key)`" Width=`"12`" Height=`"12`" Margin=`"0,0,6,0`" VerticalAlignment=`"Center`" Visibility=`"Collapsed`"/><TextBlock x:Name=`"name_$($account.key)`" Text=`"$title`" Foreground=`"#FF6A00`" FontWeight=`"SemiBold`"/></StackPanel>"
     "<StackPanel x:Name=`"rows_$($account.key)`"><TextBlock Text=`"Carregando...`" Foreground=`"#8F8996`"/></StackPanel>"
     "<TextBlock x:Name=`"status_$($account.key)`" Foreground=`"#E5A0A0`" MaxWidth=`"168`" TextWrapping=`"Wrap`" Visibility=`"Collapsed`"/>"
 }
@@ -46,9 +46,21 @@ if (-not $accounts) {
 $window = [Windows.Markup.XamlReader]::Load([System.Xml.XmlNodeReader]::new($xaml))
 function Get-Control($name) { $window.FindName($name) }
 
+function Set-Logo($account) {
+    $svg = Get-ProviderLogo $account.provider
+    if ($svg -notmatch ' d="([^"]+)"') { return }
+    $data = $Matches[1]
+    $fill = if ($svg -match 'fill="(#[0-9A-Fa-f]{6})"') { $Matches[1] } else { '#FFFFFF' }
+    try { $geometry = [Windows.Media.Geometry]::Parse($data) } catch { return }
+    $logo = Get-Control "logo_$($account.key)"
+    $logo.Child = [Windows.Shapes.Path]@{ Data = $geometry; Fill = [Windows.Media.BrushConverter]::new().ConvertFromString($fill) }
+    $logo.Visibility = 'Visible'
+}
+
 $states = @{}
 foreach ($account in $accounts) {
     $states[$account.key] = @{ Job = $null; NextPoll = [datetime]::MinValue; Wait = $pollSeconds; Resets = @() }
+    Set-Logo $account
 }
 
 function Set-Status($account, $text) {

@@ -88,6 +88,11 @@ function Set-Startup($enabled) {
     else { Remove-Item (Get-ShortcutPath 'Startup') -ErrorAction SilentlyContinue }
 }
 
+function Get-ProviderLogo($id) {
+    $path = "$AppDir\logos\$id.svg"
+    if (Test-Path $path) { Get-Content $path -Raw }
+}
+
 function Request-WidgetReload { New-Item -ItemType File -Force "$AppDir\reload" | Out-Null }
 
 function Start-Widget {

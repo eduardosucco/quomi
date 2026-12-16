@@ -14,6 +14,7 @@
   header .actions { margin-left: auto }
   .actions { display: flex; gap: 8px }
   h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 28px 0 10px }
+  h2 svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 8px }
   h2 em { font-style: normal; color: var(--yellow); margin-left: 8px; letter-spacing: 0; text-transform: none }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 14px }
   .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none }
@@ -89,8 +90,10 @@ function accountButtons(provider, account) {
     ];
   }
   const buttons = [actionButton('Conectar', 'green', 'link', '', run('login'))];
-  if (account.name) {
-    const question = `Excluir ${title}? A pasta da conta, com histórico e configurações, vai para a Lixeira.`;
+  if (account.name || !provider.multi) {
+    const question = provider.multi
+      ? `Excluir ${title}? A pasta da conta, com histórico e configurações, vai para a Lixeira.`
+      : `Remover ${title} do Quomi?`;
     buttons.push(actionButton('Excluir', 'red', 'trash', question, run('delete')));
   }
   return buttons;
@@ -118,6 +121,7 @@ function notice(text, button) {
 
 function renderProvider(provider) {
   const title = element('h2', { textContent: provider.label });
+  if (provider.logo) title.insertAdjacentHTML('afterbegin', provider.logo);
   if (!provider.enabled) {
     title.append(element('em', { textContent: 'experimental' }));
     const question = `Ativar o ${provider.label}? O Quomi vai consultar a cota pelo comando ${provider.command}. O provedor diz que esse uso por apps de terceiros não é suportado nos planos pessoais.`;
@@ -137,7 +141,7 @@ async function load() {
   if (!response.ok) { list.textContent = 'Não foi possível ler as contas. Encerre e abra de novo.'; return; }
   const providers = await response.json();
   list.replaceChildren(...providers.flatMap(renderProvider));
-  providerSelect.replaceChildren(...providers.filter(p => p.ready && p.enabled && p.multi).map(p => element('option', { textContent: p.label, value: p.id })));
+  providerSelect.replaceChildren(...providers.filter(p => p.ready && p.enabled && (p.multi || !p.accounts.length)).map(p => element('option', { textContent: p.label, value: p.id })));
 }
 
 document.querySelectorAll('[data-icon]').forEach(button => addIcon(button, button.dataset.icon));
