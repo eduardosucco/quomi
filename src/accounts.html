@@ -5,94 +5,141 @@
 <link rel="icon" href="/logo.svg">
 <style>
   :root { __THEME__ }
+  :root { --radius: 12px; --control: 34px; --gap: 16px }
   * { box-sizing: border-box }
-  body { background: var(--bg); color: var(--text); font: 14px "Segoe UI", sans-serif; max-width: 620px; margin: 0 auto; padding: 32px 16px }
-  header { display: flex; align-items: center; gap: 14px; padding-bottom: 20px; border-bottom: 1px solid var(--line) }
-  header img { width: 48px; height: 48px }
-  header h1 { font-size: 22px; margin: 0 }
-  header p { margin: 0; color: var(--muted) }
+  body { background: var(--bg); color: var(--text); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 32px 24px 64px }
+  b { font-weight: 600 }
+
+  header { display: flex; align-items: center; gap: 14px }
+  header img { width: 40px; height: 40px }
+  header h1 { font-size: 20px; margin: 0; line-height: 1.2 }
+  header p { margin: 0; color: var(--muted); font-size: 13px }
   header .actions { margin-left: auto }
-  .actions { display: flex; gap: 8px }
-  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 28px 0 10px }
-  h2 svg { color: var(--text); width: 14px; height: 14px; vertical-align: -2px; margin-right: 8px }
-  h2 em { font-style: normal; color: var(--yellow); margin-left: 8px; letter-spacing: 0; text-transform: none }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 14px }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none }
-  .on .dot { background: var(--green); box-shadow: 0 0 8px var(--green) }
-  .info { flex: 1; min-width: 0 }
-  .info b { font-size: 15px }
-  .info small { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-  button { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--tone); border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent); border-radius: 8px; padding: 8px 12px; font: inherit; font-weight: 600; cursor: pointer }
-  button:hover { background: color-mix(in srgb, var(--tone) 15%, transparent) }
+
+  nav { position: sticky; top: 0; z-index: 1; display: flex; gap: 4px; margin: 24px 0 28px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius) }
+  nav button { --tone: var(--muted); flex: 1; justify-content: center; border: 0; height: var(--control) }
+  nav button.active { --tone: var(--text); background: var(--bg); box-shadow: 0 0 0 1px var(--line) }
+
+  section[hidden] { display: none }
+  .lead { margin: 0 0 20px }
+  .lead h2 { font-size: 18px; margin: 0 0 4px }
+  .lead p { margin: 0; color: var(--muted); font-size: 13px }
+
+  .group { margin-bottom: 20px }
+  .group-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+  .group-title svg { width: 14px; height: 14px; color: var(--text) }
+  .badge { font-size: 11px; letter-spacing: 0; text-transform: none; color: var(--yellow); border: 1px solid color-mix(in srgb, var(--yellow) 40%, transparent); border-radius: 999px; padding: 1px 8px }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius) }
+  .item { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--gap); min-height: 64px; padding: 12px 16px }
+  .item + .item { border-top: 1px solid var(--line) }
+  .item.account { grid-template-columns: auto 1fr auto }
+  .item .text { min-width: 0 }
+  .item .text b { display: block }
+  .item .text small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .item.muted .text small { white-space: normal }
+  .controls { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line) }
+  .on .dot { background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 25%, transparent) }
+
+  button { display: inline-flex; align-items: center; gap: 6px; height: var(--control); padding: 0 12px; background: transparent; color: var(--tone, var(--text)); border: 1px solid color-mix(in srgb, var(--tone, var(--text)) 35%, transparent); border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer }
+  button:hover { background: color-mix(in srgb, var(--tone, var(--text)) 12%, transparent) }
   button:disabled { opacity: .5; cursor: wait }
-  button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+  button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
   .green { --tone: var(--green) } .yellow { --tone: var(--yellow) } .red { --tone: var(--red) }
-  form { display: flex; gap: 8px; margin-top: 24px; padding: 14px; border: 1px dashed var(--line); border-radius: 12px }
-  input, select { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit }
-  input { flex: 1; min-width: 0 }
-  footer { margin-top: 16px; color: var(--muted); font-size: 12px }
-  .hint { color: var(--muted); font-size: 12px; margin: 4px 0 0 }
-  h2.section { font-size: 15px; color: var(--text); letter-spacing: .04em; margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line) }
-  header + h2.section { border-top: 0; padding-top: 0; margin-top: 24px }
-  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 8px }
-  .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
-  .field + .field { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line) }
-  .field > div:first-child b { display: block }
-  .panel .segmented { margin: 0 }
-  .custom { display: inline-flex; align-items: center; gap: 6px; color: var(--muted) }
-  .custom input { width: 70px; flex: none }
-  .switch { width: 18px; height: 18px; accent-color: var(--brand); cursor: pointer }
-  .segmented { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 16px }
-  .segmented button { --tone: var(--muted); border: 0; border-radius: 0; padding: 7px 14px }
-  .segmented button + button { border-left: 1px solid var(--line) }
-  .segmented button.active { --tone: var(--brand); background: color-mix(in srgb, var(--brand) 18%, transparent) }
-  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px }
-  .theme { --tone: var(--text); background: var(--card); flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; border-color: var(--line); font-weight: 600 }
-  .theme.active { border: 2px solid var(--brand); padding: 7px }
-  .stage { border-radius: 8px; padding: 8px; background: conic-gradient(#9994 25%, #fff2 0 50%, #9994 0 75%, #fff2 0) 0 0 / 14px 14px }
-  .mini { border-radius: 8px; padding: 6px 10px; border: 1px solid transparent; font-size: 11px; text-align: left }
-  .mini b { display: block; margin-top: 2px }
-  .mini .row { display: grid; grid-template-columns: 18px 1fr 30px 34px; align-items: center; gap: 5px }
+  .primary { background: var(--brand); border-color: var(--brand); color: var(--bg) }
+  .primary:hover { background: color-mix(in srgb, var(--brand) 85%, var(--text)) }
+
+  input, select { height: var(--control); background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px }
+  input:focus, select:focus, button:focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 60%, transparent); outline-offset: 1px }
+  #add { display: grid; grid-template-columns: 140px 1fr auto; gap: 8px; padding: 12px 16px }
+  .unit { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px }
+  .unit input { width: 76px }
+
+  .segmented { display: inline-flex; padding: 3px; gap: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px }
+  .segmented button { --tone: var(--muted); height: 28px; padding: 0 12px; border: 0; border-radius: 7px }
+  .segmented button.active { --tone: var(--text); background: var(--card); box-shadow: 0 0 0 1px var(--line), inset 0 -2px 0 var(--brand) }
+
+  .switch { appearance: none; width: 40px; height: 22px; margin: 0; padding: 0; border-radius: 999px; background: var(--line); border: 0; position: relative; cursor: pointer; transition: background .15s }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--text); transition: transform .15s }
+  .switch:checked { background: var(--brand) }
+  .switch:checked::after { transform: translateX(18px); background: var(--bg) }
+
+  .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px }
+  .theme { flex-direction: column; align-items: stretch; gap: 0; height: auto; padding: 0; overflow: hidden; background: var(--card); border-color: var(--line); border-radius: var(--radius) }
+  .theme:hover { background: var(--card); border-color: color-mix(in srgb, var(--brand) 50%, var(--line)) }
+  .theme.active { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand) }
+  .theme .caption { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; color: var(--text) }
+  .theme .caption small { color: var(--muted); font-weight: 400 }
+  .theme.active .caption small { color: var(--brand); font-weight: 600 }
+  .stage { padding: 14px; background: conic-gradient(#8884 25%, #fff1 0 50%, #8884 0 75%, #fff1 0) 0 0 / 14px 14px }
+  .mini { border-radius: 8px; padding: 6px 10px 8px; border: 1px solid transparent; font-size: 11px; text-align: left }
+  .mini b { display: block; margin-top: 3px }
+  .mini .row { display: grid; grid-template-columns: 18px 1fr 30px 34px; align-items: center; gap: 6px }
   .mini .track { height: 6px; border-radius: 3px; overflow: hidden }
   .mini .track i { display: block; height: 100% }
-  .mini .row span:nth-child(3) { text-align: right }
-  .mini .row span:last-child { text-align: right }
+  .mini .row span:nth-child(n+3) { text-align: right }
+
+  @media (max-width: 640px) {
+    .themes { grid-template-columns: repeat(2, 1fr) }
+    .item, .item.account { grid-template-columns: 1fr }
+    .item.account .dot { display: none }
+    .controls { justify-content: flex-start }
+    #add { grid-template-columns: 1fr }
+  }
 </style>
 <header>
   <img src="/logo.svg" alt="">
-  <div><h1>Quomi</h1><p>Contas e preferências</p></div>
-  <div class="actions">
-    <button class="yellow" id="reload" data-icon="refresh">Atualizar</button>
-    <button class="red" id="quit" data-icon="power">Encerrar</button>
-  </div>
+  <div><h1>Quomi</h1><p>Configurações</p></div>
+  <div class="actions"><button class="red" id="quit" data-icon="power">Encerrar</button></div>
 </header>
-<h2 class="section">Contas</h2>
-<div id="list">Carregando...</div>
-<form id="add">
-  <select id="provider"></select>
-  <input id="name" placeholder="nome da conta (ex.: pessoal)" pattern="[a-z0-9\-]{1,20}" title="letras minúsculas, números e hífen" required>
-  <button class="green" data-icon="plus">Adicionar</button>
-</form>
-<footer>Após conectar, conclua o login na janela que abrir e clique em Atualizar. O widget se atualiza sozinho.</footer>
-<section id="settings" hidden>
-  <h2 class="section">Aparência</h2>
-  <div class="panel">
-    <div class="field"><div><b>Transparência do fundo</b><p class="hint">O texto continua nítido. Ao passar o mouse, o fundo fica sólido.</p></div><div id="levels" class="segmented"></div></div>
-    <div class="field"><div><b>Tamanho</b><p class="hint" id="scale-hint"></p></div><div id="scales" class="segmented"></div></div>
+
+<nav>
+  <button data-tab="contas">Contas</button>
+  <button data-tab="aparencia">Aparência</button>
+  <button data-tab="atualizacao">Atualização</button>
+  <button data-tab="comportamento">Comportamento</button>
+</nav>
+
+<section id="contas">
+  <div class="lead"><h2>Contas</h2><p>Depois de conectar, conclua o login na janela que abrir. O widget se atualiza sozinho.</p></div>
+  <div id="list"><div class="panel"><div class="item muted"><div class="text"><small>Carregando...</small></div></div></div></div>
+  <div class="group">
+    <div class="group-title">Adicionar conta</div>
+    <form id="add" class="panel">
+      <select id="provider" aria-label="Provedor"></select>
+      <input id="name" placeholder="nome da conta (ex.: pessoal)" pattern="[a-z0-9\-]{1,20}" title="letras minúsculas, números e hífen" required>
+      <button class="primary" data-icon="plus">Adicionar</button>
+    </form>
   </div>
-  <h2>Tema</h2>
-  <p class="hint" style="margin-bottom:10px">O xadrez representa a sua área de trabalho.</p>
-  <div id="themes" class="themes"></div>
-  <h2 class="section">Atualização</h2>
-  <div class="panel">
-    <div class="field"><div><b>Consultar as cotas a cada</b><p class="hint" id="interval-hint"></p></div><div id="intervals" class="segmented"></div></div>
-    <div class="field"><div><b>Intervalo personalizado</b><p class="hint">Mínimo de 5 minutos, para os provedores não bloquearem.</p></div><label class="custom"><input type="number" id="custom-interval" min="5" max="1440"> min</label></div>
-    <div class="field"><div><b>Atualizar agora</b><p class="hint">Consulta todas as contas neste momento.</p></div><button class="yellow" id="refresh" data-icon="refresh">Atualizar agora</button></div>
+</section>
+
+<section id="aparencia" hidden>
+  <div class="lead"><h2>Aparência</h2><p>As mudanças aparecem no widget na hora.</p></div>
+  <div class="group panel">
+    <div class="item"><div class="text"><b>Transparência do fundo</b><small>O texto continua nítido. Ao passar o mouse, o fundo fica sólido.</small></div><div class="controls"><div id="levels" class="segmented"></div></div></div>
+    <div class="item"><div class="text"><b>Tamanho</b><small id="scale-hint"></small></div><div class="controls"><div id="scales" class="segmented"></div></div></div>
   </div>
-  <h2 class="section">Comportamento</h2>
+  <div class="group">
+    <div class="group-title">Tema <span class="badge" style="color:var(--muted);border-color:var(--line)">o xadrez é a sua área de trabalho</span></div>
+    <div id="themes" class="themes"></div>
+  </div>
+</section>
+
+<section id="atualizacao" hidden>
+  <div class="lead"><h2>Atualização</h2><p>Mínimo de 5 minutos entre consultas, para os provedores não bloquearem.</p></div>
   <div class="panel">
-    <div class="field"><div><b>Sempre visível</b><p class="hint">O widget fica por cima das outras janelas.</p></div><input type="checkbox" class="switch" id="topmost"></div>
-    <div class="field"><div><b>Iniciar com o Windows</b><p class="hint">Abre o Quomi quando você entra no computador.</p></div><input type="checkbox" class="switch" id="startup"></div>
+    <div class="item"><div class="text"><b>Consultar as cotas a cada</b><small id="interval-hint"></small></div><div class="controls"><div id="intervals" class="segmented"></div></div></div>
+    <div class="item"><div class="text"><b>Intervalo personalizado</b><small>De 5 a 1440 minutos.</small></div><div class="controls"><label class="unit"><input type="number" id="custom-interval" min="5" max="1440"> min</label></div></div>
+    <div class="item"><div class="text"><b>Atualizar agora</b><small>Consulta todas as contas neste momento.</small></div><div class="controls"><button class="yellow" id="refresh" data-icon="refresh">Atualizar agora</button></div></div>
+  </div>
+</section>
+
+<section id="comportamento" hidden>
+  <div class="lead"><h2>Comportamento</h2><p>Como o widget se comporta no Windows.</p></div>
+  <div class="panel">
+    <div class="item"><div class="text"><b>Sempre visível</b><small>O widget fica por cima das outras janelas.</small></div><div class="controls"><input type="checkbox" class="switch" id="topmost" aria-label="Sempre visível"></div></div>
+    <div class="item"><div class="text"><b>Iniciar com o Windows</b><small>Abre o Quomi quando você entra no computador.</small></div><div class="controls"><input type="checkbox" class="switch" id="startup" aria-label="Iniciar com o Windows"></div></div>
   </div>
 </section>
 <script>
@@ -105,6 +152,7 @@ const icons = {
   unlink: 'M4 4l16 16M9 7l1.5-1.5a4 4 0 0 1 6 6L15 13M9 11l-3.5 3.5a4 4 0 0 0 6 6L13 19',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
   edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
 };
 const list = document.getElementById('list');
 const providerSelect = document.getElementById('provider');
@@ -133,18 +181,18 @@ function actionButton(text, tone, icon, question, action) {
 function accountButtons(provider, account) {
   const title = `${provider.label} · ${account.label}`;
   const run = action => () => post(action, provider.id, account.name);
-  const rename = actionButton('Renomear', 'yellow', 'edit', '', () => {
+  const rename = actionButton('Renomear', '', 'edit', '', () => {
     const label = prompt(`Novo nome para ${title} (até 30 caracteres):`, account.label);
     return label && label.trim() ? post('rename', provider.id, account.name, label.trim().slice(0, 30)) : null;
   });
   if (account.connected) {
     return [
-      actionButton('Reconectar', 'yellow', 'refresh', '', run('login')),
       rename,
+      actionButton('Reconectar', 'yellow', 'refresh', '', run('login')),
       actionButton('Desconectar', 'red', 'unlink', `Desconectar ${title}?`, run('logout'))
     ];
   }
-  const buttons = [actionButton('Conectar', 'green', 'link', '', run('login')), rename];
+  const buttons = [rename, actionButton('Conectar', 'green', 'link', '', run('login'))];
   if (account.name || !provider.multi) {
     const question = provider.multi
       ? `Excluir ${title}? A pasta da conta, com histórico e configurações, vai para a Lixeira.`
@@ -154,38 +202,41 @@ function accountButtons(provider, account) {
   return buttons;
 }
 
-function renderAccount(provider, account) {
-  const card = element('div', { className: account.connected ? 'card on' : 'card' });
-  const info = element('div', { className: 'info' });
-  info.append(element('b', { textContent: account.label }), element('small', { textContent: account.connected ? account.details : 'Desconectada' }));
-  const actions = element('div', { className: 'actions' });
-  actions.append(...accountButtons(provider, account));
-  card.append(element('span', { className: 'dot' }), info, actions);
-  return card;
+function item(className, title, detail, controls) {
+  const row = element('div', { className: `item ${className}` });
+  const text = element('div', { className: 'text' });
+  if (title) text.append(element('b', { textContent: title }));
+  text.append(element('small', { textContent: detail }));
+  const box = element('div', { className: 'controls' });
+  box.append(...controls);
+  row.append(text, box);
+  return row;
 }
 
-function notice(text, button) {
-  const card = element('div', { className: 'card' });
-  const info = element('div', { className: 'info' });
-  info.append(element('small', { textContent: text }));
-  const actions = element('div', { className: 'actions' });
-  actions.append(button);
-  card.append(info, actions);
-  return card;
+function renderAccount(provider, account) {
+  const row = item(account.connected ? 'account on' : 'account', account.label, account.connected ? account.details : 'Desconectada', accountButtons(provider, account));
+  row.prepend(element('span', { className: 'dot' }));
+  return row;
 }
 
 function renderProvider(provider) {
-  const title = element('h2', { textContent: provider.label });
+  const group = element('div', { className: 'group' });
+  const title = element('div', { className: 'group-title', textContent: provider.label });
   if (provider.logo) title.insertAdjacentHTML('afterbegin', provider.logo);
-  if (provider.warning) title.append(element('em', { textContent: 'experimental' }));
+  if (provider.warning) title.append(element('span', { className: 'badge', textContent: 'experimental' }));
+  const panel = element('div', { className: 'panel' });
   if (!provider.ready) {
     const install = element('button', { textContent: 'Como instalar', className: 'yellow' });
-    addIcon(install, 'link');
+    addIcon(install, 'download');
     install.onclick = () => window.open(provider.install, '_blank');
-    return [title, notice(`Instale o comando ${provider.command} e clique em Atualizar.`, install)];
+    panel.append(item('muted', '', `Instale o comando ${provider.command} e recarregue esta página.`, [install]));
+  } else if (!provider.accounts.length) {
+    panel.append(item('muted', '', 'Nenhuma conta. Adicione abaixo.', []));
+  } else {
+    panel.append(...provider.accounts.map(account => renderAccount(provider, account)));
   }
-  if (!provider.accounts.length) return [title, notice('Nenhuma conta. Adicione abaixo.', element('span'))];
-  return [title, ...provider.accounts.map(account => renderAccount(provider, account))];
+  group.append(title, panel);
+  return group;
 }
 
 let settings;
@@ -259,13 +310,15 @@ function renderSettings() {
   document.getElementById('custom-interval').value = settings.interval;
   document.getElementById('themes').replaceChildren(...Object.keys(settings.themes).map(name => {
     const button = element('button', { className: name === settings.theme ? 'theme active' : 'theme' });
-    button.append(preview(name), element('span', { textContent: `${name} · ${settings.themes[name].Dark ? 'escuro' : 'claro'}` }));
+    const caption = element('div', { className: 'caption' });
+    const kind = name === settings.theme ? 'em uso' : settings.themes[name].Dark ? 'escuro' : 'claro';
+    caption.append(element('span', { textContent: name }), element('small', { textContent: kind }));
+    button.append(preview(name), caption);
     button.onclick = async () => { settings.theme = name; applyPageTheme(name); renderSettings(); await set('theme', name); };
     return button;
   }));
   document.getElementById('topmost').checked = settings.topmost;
   document.getElementById('startup').checked = settings.startup;
-  document.getElementById('settings').hidden = false;
 }
 
 async function loadSettings() {
@@ -279,19 +332,29 @@ async function load() {
   const response = await post('list');
   if (!response.ok) { list.textContent = 'Não foi possível ler as contas. Encerre e abra de novo.'; return; }
   const providers = await response.json();
-  list.replaceChildren(...providers.flatMap(renderProvider));
+  list.replaceChildren(...providers.map(renderProvider));
   providerSelect.replaceChildren(...providers.filter(p => p.ready && (p.multi || !p.accounts.length)).map(p => element('option', { textContent: p.label, value: p.id, title: p.warning || '' })));
   window.providers = providers;
 }
 
+function showTab(id) {
+  const tabs = [...document.querySelectorAll('nav button')];
+  const current = tabs.some(tab => tab.dataset.tab === id) ? id : 'contas';
+  for (const tab of tabs) {
+    tab.classList.toggle('active', tab.dataset.tab === current);
+    document.getElementById(tab.dataset.tab).hidden = tab.dataset.tab !== current;
+  }
+  history.replaceState(null, '', `#${current}`);
+}
+
 document.querySelectorAll('[data-icon]').forEach(button => addIcon(button, button.dataset.icon));
+document.querySelectorAll('nav button').forEach(tab => tab.onclick = () => showTab(tab.dataset.tab));
 document.getElementById('add').onsubmit = event => {
   event.preventDefault();
   const provider = window.providers.find(p => p.id === providerSelect.value);
   if (provider?.warning && !confirm(provider.warning)) return;
   post('login', providerSelect.value, document.getElementById('name').value);
 };
-document.getElementById('reload').onclick = load;
 document.getElementById('quit').onclick = async () => {
   await post('quit');
   document.body.textContent = 'Encerrado. Pode fechar a aba.';
@@ -306,6 +369,8 @@ document.getElementById('refresh').onclick = () => post('refresh');
 for (const key of ['topmost', 'startup']) {
   document.getElementById(key).onchange = async event => { settings[key] = event.target.checked; await set(key, event.target.checked); };
 }
+window.addEventListener('focus', load);
+showTab(location.hash.slice(1));
 load();
 loadSettings();
 </script>
