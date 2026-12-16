@@ -25,7 +25,5 @@ trash = "5"
 sha2 = "0.10"
 
 [profile.release]
-codegen-units = 1
-lto = true
 opt-level = "s"
 strip = true

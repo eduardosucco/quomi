@@ -1,36 +1,54 @@
-name: App macOS e Linux
+name: Deploy macOS e Linux
 
 on:
-  push:
-    tags: ['macos-v*', 'linux-v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versão (ex.: 0.9.1)'
+        required: true
+      os:
+        description: 'Sistema'
+        type: choice
+        options: [ambos, macos, linux]
+        default: ambos
+
+run-name: Quomi ${{ inputs.version }} (${{ inputs.os }})
 
 jobs:
   build:
     permissions:
       contents: write
-    runs-on: ${{ startsWith(github.ref_name, 'macos') && 'macos-latest' || 'ubuntu-22.04' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.os == 'ambos' && '["macos","linux"]' || format('["{0}"]', inputs.os)) }}
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'macos' && 'macos-latest' || 'ubuntu-22.04' }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Dependências do Linux
-        if: runner.os == 'Linux'
+        if: matrix.os == 'linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ matrix.os == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: 'app/src-tauri -> target'
 
       - name: Testes
+        if: matrix.os == 'linux'
         working-directory: app/src-tauri
         run: cargo test
 
@@ -38,25 +56,26 @@ jobs:
         working-directory: app
         run: |
           npm ci
-          npx tauri build ${{ runner.os == 'macOS' && '--target universal-apple-darwin' || '' }}
+          npx tauri build ${{ matrix.os == 'macos' && '--target universal-apple-darwin' || '' }}
 
-      - name: Publicar no release fixo do sistema
+      - name: Publicar
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+          OS: ${{ matrix.os }}
         run: |
-          version="${GITHUB_REF_NAME#*-v}"
           bundle=app/src-tauri/target
           mkdir out
-          if [ "$RUNNER_OS" = macOS ]; then
-            tag=macos; title="Quomi para macOS $version"
+          if [ "$OS" = macos ]; then
+            title="Quomi para macOS $VERSION"
             cp $bundle/universal-apple-darwin/release/bundle/dmg/*.dmg out/Quomi.dmg
           else
-            tag=linux; title="Quomi para Linux $version"
+            title="Quomi para Linux $VERSION"
             cp $bundle/release/bundle/deb/*.deb out/Quomi.deb
             cp $bundle/release/bundle/appimage/*.AppImage out/Quomi.AppImage
           fi
-          notes="Versão $version. Instalação: https://github.com/$GITHUB_REPOSITORY#instalação"
-          gh release view $tag >/dev/null 2>&1 || gh release create $tag --prerelease --target "$GITHUB_SHA" --title "$title" --notes "$notes"
-          gh release upload $tag out/* --clobber
-          gh release edit $tag --title "$title" --notes "$notes"
+          notes="Versão $VERSION. Instalação: https://github.com/$GITHUB_REPOSITORY#instalação"
+          gh release view $OS >/dev/null 2>&1 || gh release create $OS --prerelease --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+          gh release upload $OS out/* --clobber
+          gh release edit $OS --title "$title" --notes "$notes"
