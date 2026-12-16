@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
 PackageIdentifier: EduardoSucco.Quomi
-PackageVersion: 0.5.1
+PackageVersion: 0.5.2
 InstallerType: nullsoft
 Scope: user
 InstallModes:
@@ -13,7 +13,7 @@ Dependencies:
   - PackageIdentifier: Microsoft.PowerShell
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/eduardosucco/quomi/releases/download/v0.5.1/Quomi-Setup.exe
-  InstallerSha256: 9139EE3B58F5924E7AC697F265FDBA31484D5F70E728B82D44FE9463A0ABEE68
+  InstallerUrl: https://github.com/eduardosucco/quomi/releases/download/v0.5.2/Quomi-Setup.exe
+  InstallerSha256: 845653F012BBB52C694FC48CDB4FDFC2D2F5DF7E16C28BDC18CE9820E6477931
 ManifestType: installer
 ManifestVersion: 1.12.0

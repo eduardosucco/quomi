@@ -52,34 +52,43 @@ function Remove-ClaudeStatusline($account) {
     Save-ClaudeSettings $path $settings
 }
 
-function ConvertTo-ResetTime($value) {
-    if ($null -eq $value -or $value -eq '') { return }
-    if ($value -is [string] -and $value -notmatch '^\d+$') { return [DateTimeOffset]$value }
-    [DateTimeOffset]::FromUnixTimeSeconds([long]$value)
-}
-
 function Get-ClaudeLimit($label, $percent, $resetsAt) {
     if ($resetsAt -and $resetsAt -le [DateTimeOffset]::Now) { $percent, $resetsAt = 0, $null }
     @{ Label = $label; Percent = [double]$percent; ResetsAt = $resetsAt }
 }
 
-function Get-ClaudeUsage($account) {
+function Invoke-ClaudeUsageRequest($account) {
     $credentials = Get-Content "$($account.dir)\.credentials.json" -Raw | ConvertFrom-Json
     $headers = @{
         Authorization    = "Bearer $($credentials.claudeAiOauth.accessToken)"
         'anthropic-beta' = 'oauth-2025-04-20'
     }
-    try {
-        $usage = Invoke-RestMethod 'https://api.anthropic.com/api/oauth/usage' -Headers $headers -UserAgent 'Quomi' -TimeoutSec 10
-    } catch {
-        switch ([int]$_.Exception.Response.StatusCode) {
-            401 { throw 'Sessão expirada: abra o Claude Code' }
-            429 { throw 'Muitas consultas, aguardando' }
-            default { throw }
+    Invoke-RestMethod 'https://api.anthropic.com/api/oauth/usage' -Headers $headers -UserAgent 'Quomi' -TimeoutSec 10
+}
+
+function Update-ClaudeSession($account) {
+    $prefix = if ($account.name) { "set `"CLAUDE_CONFIG_DIR=$($account.dir)`"&& " } else { '' }
+    cmd /c "${prefix}claude auth status --json" | Out-Null
+}
+
+function Get-ClaudeUsage($account) {
+    $usage = $null
+    foreach ($attempt in 1, 2) {
+        try {
+            $usage = Invoke-ClaudeUsageRequest $account
+            break
+        } catch {
+            $status = [int]$_.Exception.Response.StatusCode
+            if ($status -eq 401 -and $attempt -eq 1) { Update-ClaudeSession $account; continue }
+            switch ($status) {
+                401 { throw 'Sessão expirada: abra o Claude Code nessa conta' }
+                429 { throw 'Muitas consultas, aguardando' }
+                default { throw }
+            }
         }
     }
     foreach ($window in @{ Label = '5h'; Data = $usage.five_hour }, @{ Label = '7d'; Data = $usage.seven_day }) {
         if ($null -eq $window.Data) { continue }
-        Get-ClaudeLimit $window.Label $window.Data.utilization (ConvertTo-ResetTime $window.Data.resets_at)
+        Get-ClaudeLimit $window.Label $window.Data.utilization $(if ($window.Data.resets_at) { [DateTimeOffset]$window.Data.resets_at })
     }
 }

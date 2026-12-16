@@ -2,15 +2,10 @@ param([string]$Name)
 . "$PSScriptRoot\..\common.ps1"
 
 if ($Name) { $env:CLAUDE_CONFIG_DIR = Get-ClaudeConfigDir $Name }
-$env:BROWSER = 'where.exe'
-$env:CLAUDE_CODE_FULL_SIGN_IN_LINK = '1'
 
-Write-Host 'Quomi: entre na conta pela janela anônima e cole o código aqui.'
-$opened = $false
-claude auth login | ForEach-Object {
-    $_
-    if (-not $opened -and $_ -match 'https://[^\s\x1b\x07]+') {
-        Open-PrivateWindow $Matches[0]
-        $opened = $true
-    }
-}
+Write-Host 'Quomi: o navegador vai abrir na página do Claude.'
+Write-Host 'Se ele já estiver logado em outra conta, troque para a conta que quer adicionar antes de autorizar.'
+Write-Host ''
+claude auth login
+if ($LASTEXITCODE -eq 0) { Write-Host 'Conta conectada. Esta janela fecha sozinha.' } else { Write-Host 'O login não terminou. Tente de novo pelo Gerenciar contas.' }
+Start-Sleep -Seconds 5
