@@ -2,7 +2,6 @@
 setlocal
 chcp 65001 >nul
 title Quomi
-set "QUOMI_SELF=%~f0"
 set "PWSH=%ProgramFiles%\PowerShell\7\pwsh.exe"
 where pwsh >nul 2>nul && set "PWSH=pwsh"
 if "%PWSH%"=="pwsh" goto install
@@ -15,32 +14,13 @@ winget install --id Microsoft.PowerShell -e
 if not exist "%PWSH%" goto end
 
 :install
-"%PWSH%" -NoProfile -ExecutionPolicy Bypass -Command "iex ((Get-Content -LiteralPath $env:QUOMI_SELF -Raw) -split '#QUOMI-PS1#')[-1]"
+if not exist "%~dp0app\install.ps1" (
+    echo Extraia o zip inteiro antes de rodar este arquivo.
+    goto end
+)
+"%PWSH%" -NoProfile -ExecutionPolicy Bypass -File "%~dp0app\install.ps1"
 if not errorlevel 1 exit /b
 
 :end
 pause
 exit /b
-
-#QUOMI-PS1#
-$ErrorActionPreference = 'Stop'
-$target = "$env:LOCALAPPDATA\Quomi"
-
-Get-Process pwsh -ErrorAction SilentlyContinue |
-    Where-Object { $_.Id -ne $PID -and $_.CommandLine -match '\\(Quomi|Kota)\\' } |
-    Stop-Process -Force
-
-Remove-Item "$target\uninstall.exe" -ErrorAction SilentlyContinue
-Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Quomi' -Recurse -ErrorAction SilentlyContinue
-
-$zip = Join-Path $env:TEMP 'quomi-payload.zip'
-[IO.File]::WriteAllBytes($zip, [Convert]::FromBase64String(@'
-__PAYLOAD__
-'@))
-Expand-Archive $zip $target -Force
-Remove-Item $zip
-
-& "$target\setup.ps1"
-. "$target\common.ps1"
-Invoke-Item (Get-ShortcutPath 'Desktop')
-Write-Host 'Quomi instalado. Opções: botão direito no widget > Configurações.'

@@ -6,7 +6,7 @@
 
 Um widget pequeno no canto da tela do Windows que mostra a cota de cada conta de Claude, ChatGPT e Gemini, e quanto falta para renovar.
 
-[**Baixar o Quomi.cmd**](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.cmd) · Windows 10 e 11 · grátis
+[**Baixar o Quomi**](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.zip) · Windows 10 e 11 · grátis
 
 ---
 
@@ -31,7 +31,7 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 | **Temas e transparência** | Quomi, Dracula, Nord e One Dark no escuro; Solarized Light, GitHub Light e Catppuccin Latte no claro. Fundo com 0, 25, 50, 75 ou 90% de transparência, com prévia de cada tema |
 | **Atualização no seu ritmo** | Agora, a cada 5, 10, 15 ou 30 min, a cada 1 h ou no intervalo que você escolher (mínimo de 5 min, para não ser bloqueado) |
 | **Discreto** | Semitransparente, arrastável, do tamanho que você quiser, e some com um duplo clique |
-| **Instalação expressa** | Um instalador, um duplo clique, nada para configurar |
+| **Instalação expressa** | Um zip, um duplo clique, nada para configurar |
 
 ## Provedores
 
@@ -43,11 +43,11 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 
 ## Como começar
 
-1. Baixe o [`Quomi.cmd`](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.cmd) e dê duplo clique.
+1. Baixe o [`Quomi.zip`](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.zip), extraia e dê duplo clique em **Instalar Quomi.cmd**.
 2. Clique com o botão direito no widget e abra **Configurações**.
 3. Escolha o provedor, dê um nome à conta e entre pelo navegador que abrir.
 
-Se faltar o PowerShell 7, o instalador oferece instalar. Para remover, use o menu do widget. O arquivo ainda não é assinado, então o Windows pode pedir confirmação: clique em "Mais informações" e em "Executar assim mesmo".
+Se faltar o PowerShell 7, o instalador oferece instalar. Para remover, use o menu do widget. O instalador ainda não é assinado, então o Windows pode pedir confirmação: clique em "Mais informações" e em "Executar assim mesmo".
 
 ## Atalhos
 
