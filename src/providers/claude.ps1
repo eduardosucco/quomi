@@ -81,7 +81,7 @@ function Get-ClaudeUsage($account) {
             $status = [int]$_.Exception.Response.StatusCode
             if ($status -eq 401 -and $attempt -eq 1) { Update-ClaudeSession $account; continue }
             switch ($status) {
-                401 { throw 'Sessão expirada: use Reconectar em Gerenciar contas' }
+                401 { throw 'Sessão expirada: use Reconectar em Configurações' }
                 429 { throw 'Muitas consultas, aguardando' }
                 default { throw }
             }

@@ -27,8 +27,8 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 | **Contagem até a renovação** | Você sabe se vale esperar ou trocar de conta |
 | **Cores que avisam** | Verde até 50%, laranja até 80%, vermelho depois disso |
 | **Login oficial** | Cada conta entra pelo login do próprio Claude Code, Codex ou Antigravity CLI, sem senha passando pelo Quomi |
-| **Gerenciador de contas** | Conecta, reconecta, renomeia, desconecta e exclui contas numa página local |
-| **Temas e transparência** | Quomi, Dracula, Nord e One Dark no escuro; Solarized Light, GitHub Light e Catppuccin Latte no claro. Fundo com 0, 25, 50, 75 ou 90% de transparência, com prévia no Gerenciar contas |
+| **Configurações numa página só** | Contas (conectar, reconectar, renomear, excluir), tema, transparência, tamanho, atualização e inicialização, numa página local |
+| **Temas e transparência** | Quomi, Dracula, Nord e One Dark no escuro; Solarized Light, GitHub Light e Catppuccin Latte no claro. Fundo com 0, 25, 50, 75 ou 90% de transparência, com prévia de cada tema |
 | **Atualização no seu ritmo** | Agora, a cada 5, 10, 15 ou 30 min, a cada 1 h ou no intervalo que você escolher (mínimo de 5 min, para não ser bloqueado) |
 | **Discreto** | Semitransparente, arrastável, do tamanho que você quiser, e some com um duplo clique |
 | **Instalação expressa** | Um instalador, um duplo clique, nada para configurar |
@@ -44,7 +44,7 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 ## Como começar
 
 1. Baixe o [`Quomi.cmd`](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.cmd) e dê duplo clique.
-2. Clique com o botão direito no widget e abra **Gerenciar contas**.
+2. Clique com o botão direito no widget e abra **Configurações**.
 3. Escolha o provedor, dê um nome à conta e entre pelo navegador que abrir.
 
 Se faltar o PowerShell 7, o instalador oferece instalar. Para remover, use o menu do widget. O arquivo ainda não é assinado, então o Windows pode pedir confirmação: clique em "Mais informações" e em "Executar assim mesmo".
@@ -55,9 +55,9 @@ Se faltar o PowerShell 7, o instalador oferece instalar. Para remover, use o men
 |---|---|
 | Mover | Arraste |
 | Esconder ou mostrar | Duplo clique no widget ou no ícone perto do relógio |
-| Mudar o tamanho | Ctrl com a rolagem do mouse |
-| Fixar por cima das janelas | Botão direito > Configurações > Sempre visível |
-| Abrir com o Windows | Botão direito > Configurações > Iniciar com o Windows |
+| Mudar o tamanho | Configurações > Tamanho, ou Ctrl com a rolagem do mouse |
+| Fixar por cima das janelas | Configurações > Sempre visível |
+| Abrir com o Windows | Configurações > Iniciar com o Windows |
 | Desinstalar | Botão direito > Desinstalar |
 
 ## Privacidade

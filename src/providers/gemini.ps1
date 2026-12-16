@@ -50,7 +50,7 @@ function Find-GeminiQuota($node, $label) {
 
 function Get-GeminiUsage($account) {
     $output = agy usage --json 2>&1 | Out-String
-    if ($output -match 'sign in') { throw 'Sessão expirada: use Reconectar em Gerenciar contas' }
+    if ($output -match 'sign in') { throw 'Sessão expirada: use Reconectar em Configurações' }
     $limits = @(Find-GeminiQuota ($output | ConvertFrom-Json -AsHashtable) 'cota')
     if (-not $limits) {
         Set-Content "$AppDir\gemini-usage.json" $output

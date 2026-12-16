@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>Quomi · Contas</title>
+<title>Quomi · Configurações</title>
 <link rel="icon" href="/logo.svg">
 <style>
   :root { __THEME__ }
@@ -31,13 +31,23 @@
   input, select { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit }
   input { flex: 1; min-width: 0 }
   footer { margin-top: 16px; color: var(--muted); font-size: 12px }
-  .hint { color: var(--muted); font-size: 12px; margin: 0 0 10px }
-  .segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 16px }
+  .hint { color: var(--muted); font-size: 12px; margin: 4px 0 0 }
+  h2.section { font-size: 15px; color: var(--text); letter-spacing: .04em; margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line) }
+  header + h2.section { border-top: 0; padding-top: 0; margin-top: 24px }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 8px }
+  .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+  .field + .field { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line) }
+  .field > div:first-child b { display: block }
+  .panel .segmented { margin: 0 }
+  .custom { display: inline-flex; align-items: center; gap: 6px; color: var(--muted) }
+  .custom input { width: 70px; flex: none }
+  .switch { width: 18px; height: 18px; accent-color: var(--brand); cursor: pointer }
+  .segmented { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 16px }
   .segmented button { --tone: var(--muted); border: 0; border-radius: 0; padding: 7px 14px }
   .segmented button + button { border-left: 1px solid var(--line) }
   .segmented button.active { --tone: var(--brand); background: color-mix(in srgb, var(--brand) 18%, transparent) }
   .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px }
-  .theme { --tone: var(--text); flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; border-color: var(--line); font-weight: 600 }
+  .theme { --tone: var(--text); background: var(--card); flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; border-color: var(--line); font-weight: 600 }
   .theme.active { border: 2px solid var(--brand); padding: 7px }
   .stage { border-radius: 8px; padding: 8px; background: conic-gradient(#9994 25%, #fff2 0 50%, #9994 0 75%, #fff2 0) 0 0 / 14px 14px }
   .mini { border-radius: 8px; padding: 6px 10px; border: 1px solid transparent; font-size: 11px; text-align: left }
@@ -50,12 +60,13 @@
 </style>
 <header>
   <img src="/logo.svg" alt="">
-  <div><h1>Quomi</h1><p>Suas contas de IA</p></div>
+  <div><h1>Quomi</h1><p>Contas e preferências</p></div>
   <div class="actions">
     <button class="yellow" id="reload" data-icon="refresh">Atualizar</button>
     <button class="red" id="quit" data-icon="power">Encerrar</button>
   </div>
 </header>
+<h2 class="section">Contas</h2>
 <div id="list">Carregando...</div>
 <form id="add">
   <select id="provider"></select>
@@ -63,11 +74,26 @@
   <button class="green" data-icon="plus">Adicionar</button>
 </form>
 <footer>Após conectar, conclua o login na janela que abrir e clique em Atualizar. O widget se atualiza sozinho.</footer>
-<section id="appearance" hidden>
-  <h2>Aparência</h2>
-  <p class="hint">Transparência do fundo do widget. O xadrez representa a sua área de trabalho.</p>
-  <div id="levels" class="segmented"></div>
+<section id="settings" hidden>
+  <h2 class="section">Aparência</h2>
+  <div class="panel">
+    <div class="field"><div><b>Transparência do fundo</b><p class="hint">O texto continua nítido. Ao passar o mouse, o fundo fica sólido.</p></div><div id="levels" class="segmented"></div></div>
+    <div class="field"><div><b>Tamanho</b><p class="hint" id="scale-hint"></p></div><div id="scales" class="segmented"></div></div>
+  </div>
+  <h2>Tema</h2>
+  <p class="hint" style="margin-bottom:10px">O xadrez representa a sua área de trabalho.</p>
   <div id="themes" class="themes"></div>
+  <h2 class="section">Atualização</h2>
+  <div class="panel">
+    <div class="field"><div><b>Consultar as cotas a cada</b><p class="hint" id="interval-hint"></p></div><div id="intervals" class="segmented"></div></div>
+    <div class="field"><div><b>Intervalo personalizado</b><p class="hint">Mínimo de 5 minutos, para os provedores não bloquearem.</p></div><label class="custom"><input type="number" id="custom-interval" min="5" max="1440"> min</label></div>
+    <div class="field"><div><b>Atualizar agora</b><p class="hint">Consulta todas as contas neste momento.</p></div><button class="yellow" id="refresh" data-icon="refresh">Atualizar agora</button></div>
+  </div>
+  <h2 class="section">Comportamento</h2>
+  <div class="panel">
+    <div class="field"><div><b>Sempre visível</b><p class="hint">O widget fica por cima das outras janelas.</p></div><input type="checkbox" class="switch" id="topmost"></div>
+    <div class="field"><div><b>Iniciar com o Windows</b><p class="hint">Abre o Quomi quando você entra no computador.</p></div><input type="checkbox" class="switch" id="startup"></div>
+  </div>
 </section>
 <script>
 const token = '__TOKEN__';
@@ -162,7 +188,8 @@ function renderProvider(provider) {
   return [title, ...provider.accounts.map(account => renderAccount(provider, account))];
 }
 
-let appearance;
+let settings;
+const set = (key, value) => post('set', '', key, String(value));
 
 function alpha(hex, transparency) {
   const value = Math.round(255 * (1 - transparency / 100)).toString(16).padStart(2, '0');
@@ -185,10 +212,10 @@ function miniRow(theme, label, percent, reset) {
 }
 
 function preview(name) {
-  const theme = appearance.themes[name];
+  const theme = settings.themes[name];
   const mini = element('div', { className: 'mini' });
-  mini.style.background = alpha(theme.Bg, appearance.transparency);
-  mini.style.borderColor = alpha(theme.Line, appearance.transparency);
+  mini.style.background = alpha(theme.Bg, settings.transparency);
+  mini.style.borderColor = alpha(theme.Line, settings.transparency);
   const title = text => { const b = element('b', { textContent: text }); b.style.color = theme.Brand; return b; };
   mini.append(title('Claude · trabalho'), miniRow(theme, '5h', 35, '3h12'), miniRow(theme, '7d', 62, '4d6h'), title('ChatGPT · pessoal'), miniRow(theme, '5h', 88, '0h41'));
   const stage = element('div', { className: 'stage' });
@@ -197,33 +224,55 @@ function preview(name) {
 }
 
 function applyPageTheme(name) {
-  for (const [key, value] of Object.entries(appearance.themes[name])) {
+  for (const [key, value] of Object.entries(settings.themes[name])) {
     document.documentElement.style.setProperty(`--${key.toLowerCase()}`, value);
   }
 }
 
-function renderAppearance() {
-  const levels = document.getElementById('levels');
-  levels.replaceChildren(...appearance.levels.map(level => {
-    const button = element('button', { textContent: `${level}%`, className: level === appearance.transparency ? 'active' : '' });
-    button.onclick = async () => { appearance.transparency = level; renderAppearance(); await post('transparency', '', '', String(level)); };
+function segmented(id, options, current, label, onPick) {
+  document.getElementById(id).replaceChildren(...options.map(option => {
+    const button = element('button', { textContent: label(option), className: option === current ? 'active' : '' });
+    button.onclick = () => onPick(option);
     return button;
   }));
-  const themes = document.getElementById('themes');
-  themes.replaceChildren(...Object.keys(appearance.themes).map(name => {
-    const button = element('button', { className: name === appearance.theme ? 'theme active' : 'theme' });
-    button.append(preview(name), element('span', { textContent: `${name} · ${appearance.themes[name].Dark ? 'escuro' : 'claro'}` }));
-    button.onclick = async () => { appearance.theme = name; applyPageTheme(name); renderAppearance(); await post('theme', '', '', name); };
-    return button;
-  }));
-  document.getElementById('appearance').hidden = false;
 }
 
-async function loadAppearance() {
-  const response = await post('appearance');
+function renderSettings() {
+  segmented('levels', settings.levels, settings.transparency, level => `${level}%`, async level => {
+    settings.transparency = level;
+    renderSettings();
+    await set('transparency', level);
+  });
+  const scales = Object.entries(settings.scales);
+  segmented('scales', scales.map(([, value]) => value), settings.scale, value => scales.find(([, v]) => v === value)[0], async value => {
+    settings.scale = value;
+    renderSettings();
+    await set('scale', value);
+  });
+  document.getElementById('scale-hint').textContent = `Atual: ${Math.round(settings.scale * 100)}%. Ctrl + roda do mouse no widget ajusta fino.`;
+  segmented('intervals', settings.intervals, settings.interval, minutes => minutes < 60 ? `${minutes} min` : '1 h', async minutes => {
+    settings.interval = minutes;
+    renderSettings();
+    await set('interval', minutes);
+  });
+  document.getElementById('interval-hint').textContent = `Agora: a cada ${settings.interval} min.`;
+  document.getElementById('custom-interval').value = settings.interval;
+  document.getElementById('themes').replaceChildren(...Object.keys(settings.themes).map(name => {
+    const button = element('button', { className: name === settings.theme ? 'theme active' : 'theme' });
+    button.append(preview(name), element('span', { textContent: `${name} · ${settings.themes[name].Dark ? 'escuro' : 'claro'}` }));
+    button.onclick = async () => { settings.theme = name; applyPageTheme(name); renderSettings(); await set('theme', name); };
+    return button;
+  }));
+  document.getElementById('topmost').checked = settings.topmost;
+  document.getElementById('startup').checked = settings.startup;
+  document.getElementById('settings').hidden = false;
+}
+
+async function loadSettings() {
+  const response = await post('settings');
   if (!response.ok) return;
-  appearance = await response.json();
-  renderAppearance();
+  settings = await response.json();
+  renderSettings();
 }
 
 async function load() {
@@ -247,6 +296,16 @@ document.getElementById('quit').onclick = async () => {
   await post('quit');
   document.body.textContent = 'Encerrado. Pode fechar a aba.';
 };
+document.getElementById('custom-interval').onchange = async event => {
+  const minutes = Math.min(Math.max(Math.round(Number(event.target.value)) || settings.minInterval, settings.minInterval), 1440);
+  settings.interval = minutes;
+  renderSettings();
+  await set('interval', minutes);
+};
+document.getElementById('refresh').onclick = () => post('refresh');
+for (const key of ['topmost', 'startup']) {
+  document.getElementById(key).onchange = async event => { settings[key] = event.target.checked; await set(key, event.target.checked); };
+}
 load();
-loadAppearance();
+loadSettings();
 </script>

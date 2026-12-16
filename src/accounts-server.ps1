@@ -79,12 +79,9 @@ while ($running) {
             '/api/logout' { & "Disconnect-$($provider)Account" $name; Request-WidgetReload }
             '/api/delete' { & "Remove-$($provider)Account" $name; Set-AccountLabel $provider $name '' }
             '/api/rename' { Set-AccountLabel $provider $name $label; Request-WidgetReload }
-            '/api/appearance' {
-                $appearance = @{ theme = Get-ThemeName; transparency = Get-Transparency; levels = $TransparencyLevels; themes = $Themes }
-                $body, $type = (ConvertTo-Json $appearance -Depth 4), 'application/json'
-            }
-            '/api/theme' { Set-Theme $label; Request-AppearanceUpdate }
-            '/api/transparency' { Set-Transparency $label; Request-AppearanceUpdate }
+            '/api/settings' { $body, $type = (ConvertTo-Json (Get-Settings) -Depth 4), 'application/json' }
+            '/api/set' { Set-Setting $name $label }
+            '/api/refresh' { Request-Refresh }
             '/api/quit' { $running = $false }
         }
     } catch {

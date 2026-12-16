@@ -61,7 +61,59 @@ function Set-Transparency($value) {
     if ([int]$value -in $TransparencyLevels) { Set-Content "$AppDir\transparency.txt" ([int]$value) }
 }
 
-function Request-AppearanceUpdate { New-Item -ItemType File -Force "$AppDir\appearance" | Out-Null }
+$Scales = [ordered]@{ 'Pequeno' = 1.0; 'Médio' = 1.3; 'Grande' = 1.6; 'Enorme' = 2.0 }
+$Intervals = 5, 10, 15, 30, 60
+$MinInterval = 5
+
+function Read-Setting($name) {
+    $path = "$AppDir\$name.txt"
+    if (Test-Path $path) { (Get-Content $path -Raw).Trim() }
+}
+
+function Get-Scale {
+    $value = 0.0
+    $parsed = [double]::TryParse((Read-Setting 'size'), [Globalization.NumberStyles]::Float, [cultureinfo]::InvariantCulture, [ref]$value)
+    if ($parsed -and $value -ge 0.8 -and $value -le 2.5) { $value } else { 1.0 }
+}
+
+function Save-Scale($value) {
+    $scale = [Math]::Round([Math]::Min([Math]::Max([double]$value, 0.8), 2.5), 2)
+    Set-Content "$AppDir\size.txt" $scale.ToString([cultureinfo]::InvariantCulture)
+    $scale
+}
+
+function Get-PollMinutes {
+    $value = 0
+    [void][int]::TryParse((Read-Setting 'interval'), [ref]$value)
+    [Math]::Max($value, $MinInterval)
+}
+
+function Get-Topmost { (Read-Setting 'topmost') -ne '0' }
+
+function Test-Startup { try { Test-Path (Get-ShortcutPath 'Startup') } catch { $false } }
+
+function Get-Settings {
+    @{
+        theme = Get-ThemeName; themes = $Themes; transparency = Get-Transparency; levels = $TransparencyLevels
+        scale = Get-Scale; scales = $Scales; interval = Get-PollMinutes; intervals = $Intervals; minInterval = $MinInterval
+        topmost = Get-Topmost; startup = Test-Startup
+    }
+}
+
+function Set-Setting($key, $value) {
+    switch ($key) {
+        'theme' { Set-Theme $value }
+        'transparency' { Set-Transparency $value }
+        'scale' { [void](Save-Scale $value) }
+        'interval' { Set-Content "$AppDir\interval.txt" ([Math]::Min([Math]::Max([int]$value, $MinInterval), 1440)) }
+        'topmost' { Set-Content "$AppDir\topmost.txt" $(if ($value -eq 'true') { '1' } else { '0' }) }
+        'startup' { Set-Startup ($value -eq 'true') }
+        default { throw "Opção desconhecida: $key" }
+    }
+    New-Item -ItemType File -Force "$AppDir\settings-changed" | Out-Null
+}
+
+function Request-Refresh { New-Item -ItemType File -Force "$AppDir\refresh" | Out-Null }
 
 function Get-AccountLabels {
     $path = "$AppDir\labels.json"
@@ -138,7 +190,7 @@ function Start-Widget {
     Start-Process conhost.exe -ArgumentList '--headless', "`"$PSHOME\pwsh.exe`"", '-NoProfile', '-File', "`"$AppDir\usage-widget.ps1`""
 }
 
-function Start-AccountManager {
+function Start-Settings {
     $server = "$AppDir\accounts-server.ps1"
     Start-Process conhost.exe -ArgumentList '--headless', "`"$PSHOME\pwsh.exe`"", '-NoProfile', '-File', "`"$server`""
 }
