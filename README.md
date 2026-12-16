@@ -6,7 +6,7 @@
 
 Um widget pequeno no canto da tela que mostra a cota de cada conta de Claude, ChatGPT e Gemini, e quanto falta para renovar.
 
-<img src="assets/demo.gif" alt="Widget do Quomi com contas do Claude, ChatGPT e Gemini, trocando de tema e transparência" width="720">
+<img src="assets/demo.gif" alt="Widget do Quomi com contas do Claude, ChatGPT e Gemini, temas, transparência e a tela de Configurações" width="720">
 
 ## Download
 
