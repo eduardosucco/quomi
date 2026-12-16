@@ -14,12 +14,22 @@ function Disconnect-GeminiAccount($name) { agy logout | Out-Null }
 
 function Remove-GeminiAccount($name) { }
 
+function ConvertTo-GeminiLabel($title) {
+    switch -Regex ($title) {
+        'week' { '7d'; break }
+        'month' { '30d'; break }
+        'dai|day' { '24h'; break }
+        '(\d+)\s*h' { "$($Matches[1])h" }
+        default { $title }
+    }
+}
+
 function Find-GeminiQuota($node, $label) {
     if ($node -is [Collections.IDictionary]) {
         $title = $node.display_name ?? $node.displayName ?? $node.model_group ?? $node.name ?? $node.model_id ?? $label
         if ($node.Contains('remaining_fraction')) {
             @{
-                Label    = "$title"
+                Label    = ConvertTo-GeminiLabel "$title"
                 Percent  = 100 * (1 - [double]$node.remaining_fraction)
                 ResetsAt = if ($node.reset_time) { [DateTimeOffset]$node.reset_time }
             }
