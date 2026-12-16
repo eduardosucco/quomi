@@ -5,7 +5,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 ROOT = Path(__file__).resolve().parent.parent
 RELEASE = ROOT / "release"
 STAGE = RELEASE / "stage"

@@ -9,7 +9,7 @@ $accounts = @(
         }
     }
 )
-$accounts | Where-Object provider -eq 'claude' | ForEach-Object { Install-ClaudeStatusline $_ }
+$accounts | Where-Object provider -eq 'claude' | ForEach-Object { Remove-ClaudeStatusline $_ }
 
 $pollSeconds = 300
 $maxBackoffSeconds = 900
@@ -73,6 +73,8 @@ function Complete-Request($account) {
         Set-Status $account ''
     } catch {
         $state.Wait = [Math]::Min($state.Wait * 2, $maxBackoffSeconds)
+        $panel = Get-Control "rows_$($account.key)"
+        if ($panel.Children.Count -and $panel.Children[0] -is [Windows.Controls.TextBlock]) { $panel.Children.Clear() }
         Set-Status $account $_.Exception.Message
     } finally {
         Remove-Job $job -Force
@@ -197,14 +199,6 @@ function Add-RiskOption($text, $option, $warning, $after) {
     })
     [void]$settings.DropDownItems.Add($item)
 }
-
-Add-RiskOption 'Leitura direta do Claude (experimental)' 'claude-direct' @'
-A leitura direta usa a sessão salva do Claude Code numa interface não documentada da Anthropic. Serve para planos sem cota na statusline, como o Team.
-
-Os termos da Anthropic não permitem que apps de terceiros usem essa sessão. A conta pode ser bloqueada.
-
-Ativar mesmo assim?
-'@ { foreach ($state in $states.Values) { $state.NextPoll = [datetime]::MinValue } }
 
 Add-RiskOption 'Gemini (experimental)' 'gemini' @'
 O Quomi vai consultar a cota pelo Antigravity CLI. O Google diz que usar o Antigravity dentro de apps de terceiros não é suportado nos planos pessoais.

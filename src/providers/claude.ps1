@@ -40,16 +40,6 @@ function Save-ClaudeSettings($path, $settings) {
     $settings | ConvertTo-Json -Depth 32 | Set-Content $path -Encoding utf8NoBOM
 }
 
-function Install-ClaudeStatusline($account) {
-    try { $path, $settings = Get-ClaudeSettings $account } catch { return }
-    $current = $settings.statusLine.command
-    if ($current -like '*claude-statusline.ps1*') { return }
-    $command = "pwsh -NoProfile -File `"$($AppDir -replace '\\', '/')/providers/claude-statusline.ps1`""
-    if ($current) { $command += ' -Previous ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($current)) }
-    $settings.statusLine = [ordered]@{ type = 'command'; command = $command }
-    Save-ClaudeSettings $path $settings
-}
-
 function Remove-ClaudeStatusline($account) {
     try { $path, $settings = Get-ClaudeSettings $account } catch { return }
     $current = $settings.statusLine.command
@@ -73,17 +63,7 @@ function Get-ClaudeLimit($label, $percent, $resetsAt) {
     @{ Label = $label; Percent = [double]$percent; ResetsAt = $resetsAt }
 }
 
-function Get-ClaudeStatuslineUsage($account) {
-    $file = "$($account.dir)\quomi-usage.json"
-    if (-not (Test-Path $file)) { throw 'Use o Claude Code para ver a cota. No plano Team: Configurações > Leitura direta' }
-    $limits = Get-Content $file -Raw | ConvertFrom-Json
-    foreach ($window in @{ Label = '5h'; Data = $limits.five_hour }, @{ Label = '7d'; Data = $limits.seven_day }) {
-        if ($null -eq $window.Data) { continue }
-        Get-ClaudeLimit $window.Label $window.Data.used_percentage (ConvertTo-ResetTime $window.Data.resets_at)
-    }
-}
-
-function Get-ClaudeDirectUsage($account) {
+function Get-ClaudeUsage($account) {
     $credentials = Get-Content "$($account.dir)\.credentials.json" -Raw | ConvertFrom-Json
     $headers = @{
         Authorization    = "Bearer $($credentials.claudeAiOauth.accessToken)"
@@ -102,8 +82,4 @@ function Get-ClaudeDirectUsage($account) {
         if ($null -eq $window.Data) { continue }
         Get-ClaudeLimit $window.Label $window.Data.utilization (ConvertTo-ResetTime $window.Data.resets_at)
     }
-}
-
-function Get-ClaudeUsage($account) {
-    if (Test-Option 'claude-direct') { Get-ClaudeDirectUsage $account } else { Get-ClaudeStatuslineUsage $account }
 }

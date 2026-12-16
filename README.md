@@ -64,9 +64,9 @@ O Quomi roda só no seu computador. Não tem servidor, cadastro, anúncio nem te
 
 O que ele lê, para ficar claro:
 
-- **Claude:** usa a cota que o próprio Claude Code informa à sua statusline, nos planos Pro, Max e Ultra. O Quomi configura isso sozinho e mantém a statusline que você já tinha. Os números se atualizam enquanto você usa o Claude Code.
+- **Claude:** consulta a cota com a sessão que o Claude Code já salvou no seu computador, numa interface não documentada da Anthropic. Os termos da Anthropic não permitem esse uso por apps de terceiros; use sabendo disso.
 - **ChatGPT:** pergunta a cota ao Codex CLI oficial instalado no seu computador.
-- **Opções experimentais:** a leitura direta do Claude, para planos como o Team, e o Gemini vêm desligados. Antes de ativar, o Quomi explica o risco: os termos da Anthropic e do Google não permitem esse uso por apps de terceiros.
+- **Gemini (experimental):** vem desligado. Antes de ativar, o Quomi explica o risco: os termos do Google não permitem esse uso por apps de terceiros.
 
 ## Próximos passos
 
