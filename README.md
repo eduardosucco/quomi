@@ -6,7 +6,7 @@
 
 Um widget pequeno no canto da tela do Windows que mostra a cota de cada conta de Claude, ChatGPT e Gemini, e quanto falta para renovar.
 
-[**Baixar o Quomi**](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi-Setup.exe) · Windows 10 e 11 · grátis
+[**Baixar o Quomi.cmd**](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.cmd) · Windows 10 e 11 · grátis
 
 ---
 
@@ -26,7 +26,7 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 | **Cota real** | Os números vêm do provedor, não de estimativa por tokens |
 | **Contagem até a renovação** | Você sabe se vale esperar ou trocar de conta |
 | **Cores que avisam** | Verde até 50%, laranja até 80%, vermelho depois disso |
-| **Login em janela anônima** | Conecta uma conta nova sem misturar com a que já está aberta no navegador |
+| **Login oficial** | Cada conta entra pelo login do próprio Claude Code ou do Codex, sem senha passando pelo Quomi |
 | **Gerenciador de contas** | Conecta, desconecta e exclui contas numa página local |
 | **Discreto** | Semitransparente, arrastável, do tamanho que você quiser, e some com um duplo clique |
 | **Instalação expressa** | Um instalador, um duplo clique, nada para configurar |
@@ -41,11 +41,11 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 
 ## Como começar
 
-1. Baixe o [`Quomi-Setup.exe`](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi-Setup.exe) e dê duplo clique.
+1. Baixe o [`Quomi.cmd`](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.cmd) e dê duplo clique.
 2. Clique com o botão direito no widget e abra **Gerenciar contas**.
-3. Escolha o provedor, dê um nome à conta e entre pela janela anônima que abrir.
+3. Escolha o provedor, dê um nome à conta e entre pelo navegador que abrir.
 
-Se faltar o PowerShell 7, o instalador oferece instalar. Para remover, use "Aplicativos instalados" do Windows ou o menu do widget. O instalador ainda não é assinado, então o Windows pode pedir confirmação: clique em "Mais informações" e em "Executar assim mesmo".
+Se faltar o PowerShell 7, o instalador oferece instalar. Para remover, use o menu do widget. O arquivo ainda não é assinado, então o Windows pode pedir confirmação: clique em "Mais informações" e em "Executar assim mesmo".
 
 ## Atalhos
 
@@ -72,7 +72,7 @@ O que ele lê, para ficar claro:
 
 - Alerta quando uma conta chegar perto do limite
 - Previsão de quando a cota acaba no ritmo atual
-- Instalação pelo `winget` e instalador assinado
+- Instalador assinado
 - Versão em inglês
 
 Ideias e problemas são bem-vindos nas [issues](https://github.com/eduardosucco/quomi/issues).
@@ -85,9 +85,7 @@ PowerShell 7 com WPF, sem dependências externas.
 |---|---|
 | `src` | Widget, gerenciador de contas e um arquivo por provedor |
 | `assets` | Logo e ícone |
-| `tools` | Geração do ícone, do instalador e dos manifestos do winget |
-
-Para gerar o instalador é preciso o [NSIS](https://nsis.sourceforge.io).
+| `tools` | Geração do ícone e do instalador |
 
 ```bash
 python3 tools/build.py
