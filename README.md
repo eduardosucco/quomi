@@ -43,7 +43,7 @@ Então fiz a minha, conversando com IA do começo ao fim. Começou como um scrip
 
 ## Como começar
 
-1. Baixe o [`Quomi.zip`](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.zip), extraia e dê duplo clique em **Instalar Quomi.cmd**.
+1. Baixe o [`Quomi.zip`](https://github.com/eduardosucco/quomi/releases/latest/download/Quomi.zip), abra e dê duplo clique no **Quomi.cmd**. Não precisa extrair.
 2. Clique com o botão direito no widget e abra **Configurações**.
 3. Escolha o provedor, dê um nome à conta e entre pelo navegador que abrir.
 
