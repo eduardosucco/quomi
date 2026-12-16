@@ -1,5 +1,5 @@
 function Get-CodexHome($name) {
-    if ($name) { "$env:USERPROFILE\.codex-$name" } else { "$env:USERPROFILE\.codex" }
+    Join-Path $env:USERPROFILE $(if ($name) { ".codex-$name" } else { '.codex' })
 }
 
 function Get-CodexAccounts {
@@ -48,9 +48,11 @@ function Start-CodexServer($name) {
     $info.CreateNoWindow = $true
     $info.Environment['CODEX_HOME'] = $home_
     $server = [Diagnostics.Process]::Start($info)
-    Send-CodexMessage $server @{ id = 1; method = 'initialize'; params = @{ clientInfo = @{ name = 'quomi'; version = '0.3.0' } } }
-    Receive-CodexMessage $server 1 | Out-Null
-    Send-CodexMessage $server @{ method = 'initialized' }
+    try {
+        Send-CodexMessage $server @{ id = 1; method = 'initialize'; params = @{ clientInfo = @{ name = 'quomi'; version = '0.3.0' } } }
+        Receive-CodexMessage $server 1 | Out-Null
+        Send-CodexMessage $server @{ method = 'initialized' }
+    } catch { throw 'O Codex não iniciou' }
     $server
 }
 

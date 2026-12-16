@@ -64,16 +64,18 @@ while ($running) {
         Send-Response $context 'Negado' 'text/plain' 403
         continue
     }
-    switch ($path) {
-        '/api/list' {
-            Send-Response $context (ConvertTo-Json @(Get-ProviderList) -Depth 5) 'application/json'
-            continue
+    $body, $type, $code = 'ok', 'text/plain', 200
+    try {
+        switch ($path) {
+            '/api/list' { $body, $type = (ConvertTo-Json @(Get-ProviderList) -Depth 5), 'application/json' }
+            '/api/login' { & "Connect-$($provider)Account" $name }
+            '/api/logout' { & "Disconnect-$($provider)Account" $name }
+            '/api/delete' { & "Remove-$($provider)Account" $name }
+            '/api/quit' { $running = $false }
         }
-        '/api/login' { & "Connect-$($provider)Account" $name }
-        '/api/logout' { & "Disconnect-$($provider)Account" $name }
-        '/api/delete' { & "Remove-$($provider)Account" $name }
-        '/api/quit' { $running = $false }
+    } catch {
+        $body, $code = $_.Exception.Message, 500
     }
-    Send-Response $context 'ok' 'text/plain'
+    Send-Response $context $body $type $code
 }
 $listener.Stop()

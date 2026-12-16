@@ -73,7 +73,7 @@ function actionButton(text, tone, icon, question, action) {
     if (question && !confirm(question)) return;
     button.disabled = true;
     const response = await action();
-    if (!response.ok) alert('Não foi possível concluir a ação.');
+    if (!response.ok) alert(`Não foi possível concluir: ${await response.text()}`);
     load();
   };
   return button;
