@@ -36,15 +36,14 @@ Quer outro? [Abra uma issue](https://github.com/eduardosucco/kota/issues).
 
 ## Instalação
 
-**Requisitos:** Windows 10 ou 11, [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) e a ferramenta oficial de cada provedor (por exemplo, o [Claude Code](https://code.claude.com)).
+1. Baixe o **[`Kota.cmd`](https://github.com/eduardosucco/kota/releases/latest/download/Kota.cmd)**.
+2. Dê duplo clique nele.
 
-1. Baixe o `Kota.zip` da [última versão](https://github.com/eduardosucco/kota/releases/latest).
-2. Extraia o zip.
-3. Dê duplo clique em **`instalar.cmd`**.
+Pronto: o Kota abre no canto inferior direito, ganha um atalho na área de trabalho e passa a iniciar com o Windows. Para atualizar, baixe a versão nova e rode de novo.
 
-Pronto: o Kota abre no canto inferior direito, ganha um atalho na área de trabalho e passa a iniciar com o Windows.
+**Requisitos:** Windows 10 ou 11 e a ferramenta oficial de cada provedor (por exemplo, o [Claude Code](https://code.claude.com)). Se faltar o PowerShell 7, o instalador pergunta se pode instalá-lo.
 
-> O Windows pode avisar que o arquivo veio da internet. O instalador desbloqueia os arquivos do Kota e não altera nada do sistema.
+> Como o arquivo ainda não é assinado, o Windows pode mostrar "O Windows protegeu o computador". Clique em **Mais informações → Executar assim mesmo**.
 
 ## Conectar contas
 
@@ -78,7 +77,7 @@ As barras mudam de cor conforme o uso: verde até 50%, laranja até 80%, vermelh
 
 ## Desinstalar
 
-Dê duplo clique em **`desinstalar.cmd`**, que fica na pasta extraída. O Kota é removido e seus logins continuam intactos.
+Botão direito no widget ou no ícone da bandeja → **Desinstalar**. Seus logins continuam intactos.
 
 ## Perguntas frequentes
 
@@ -111,7 +110,10 @@ src/
     claude.ps1          contas, login e leitura de uso do Claude
     claude-connect.ps1  login oficial em janela anônima
 assets/                 logo e ícone
-tools/make-icon.py      gera o ícone a partir do logo
+tools/
+  build.py              gera o instalador release/Kota.cmd
+  installer.cmd         modelo do instalador
+  make-icon.py          gera o ícone
 ```
 
 **Adicionar um provedor:** crie `src/providers/<id>.ps1` com as funções `Get-<id>Accounts`, `Get-<id>Details`, `Connect-<id>Account`, `Disconnect-<id>Account`, `New-<id>UsageRequest` e `ConvertFrom-<id>Usage`, e marque o provedor como `Ready` em `common.ps1`.

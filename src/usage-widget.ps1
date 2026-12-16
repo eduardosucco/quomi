@@ -154,6 +154,16 @@ function Set-Scale($value) {
     Set-Content $sizeFile $script:scale.ToString($invariant)
 }
 
+function Uninstall-Kota {
+    $question = 'Remover o Kota deste computador? Suas contas continuam conectadas.'
+    if ([System.Windows.Forms.MessageBox]::Show($question, 'Kota', 'YesNo', 'Question') -ne 'Yes') { return }
+    foreach ($folder in 'Desktop', 'Startup') {
+        Remove-Item (Join-Path ([Environment]::GetFolderPath($folder)) 'Kota.lnk') -ErrorAction SilentlyContinue
+    }
+    $script:uninstall = $true
+    $window.Close()
+}
+
 $menu = [System.Windows.Forms.ContextMenuStrip]::new()
 $menu.Items.Add('Mostrar/ocultar').Add_Click({ Switch-Visibility })
 
@@ -175,6 +185,8 @@ $pin.Add_CheckedChanged({ $window.Topmost = $pin.Checked })
 $menu.Items.Add('Atualizar agora').Add_Click({ foreach ($state in $states.Values) { $state.NextPoll = [datetime]::MinValue } })
 $menu.Items.Add('Gerenciar contas').Add_Click({ Start-AccountManager })
 $menu.Items.Add('Sair').Add_Click({ $window.Close() })
+[void]$menu.Items.Add('-')
+$menu.Items.Add('Desinstalar').Add_Click({ Uninstall-Kota })
 
 $tray = [System.Windows.Forms.NotifyIcon]::new()
 $tray.Icon = [System.Drawing.Icon]::new("$PSScriptRoot\kota.ico", 16, 16)
@@ -229,3 +241,7 @@ $timer.Start()
 $timer.Stop()
 $tray.Dispose()
 $client.Dispose()
+if ($uninstall -and $PSScriptRoot -eq "$env:LOCALAPPDATA\Kota") {
+    Set-Location $env:TEMP
+    Remove-Item $PSScriptRoot -Recurse -Force
+}
